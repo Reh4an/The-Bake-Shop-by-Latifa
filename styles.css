@@ -1178,6 +1178,11 @@ section {
 
 .close-cart {
   font-size: 1.5rem;
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .close-cart {
+  color: #FFFFFF;
 }
 
 .cart-items {

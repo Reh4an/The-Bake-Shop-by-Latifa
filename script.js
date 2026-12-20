@@ -64,8 +64,8 @@ const menuItems = [
           { name: "Fruit & Nut - Sugar Free Ganache", price: 1000 }
       ]
     },
-    { id: 17, name: "Classic Ganache Cake", category: "Creamy Cakes", desc: "Rich and glossy chocolate ganache over a chocolatey base.", weight: "1/2 kg", price: 750, image: "assets/chocolate ganache cake with strawberry.jpg", tags: ["Rich Chocolate"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 750 }, { name: "1kg", price: 1200 }] },
+    { id: 17, name: "Classic Ganache Cake", category: "Creamy Cakes", desc: "Rich and glossy chocolate ganache over a chocolatey base.", weight: "1/2 kg", price: 700, image: "assets/chocolate ganache cake with strawberry.jpg", tags: ["Rich Chocolate"],
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 700 }, { name: "1kg", price: 1350 }] },
     
     // Cupcake Delights
     { id: 19, name: "Buttercream Bliss Cupcake", category: "Cupcakes", desc: "Soft sponge topped with silky smooth buttercream.", weight: "MOQ 12 pcs", price: 30, image: "assets/Buttercream Cupcake.png", tags: ["Signature"] },
@@ -81,17 +81,17 @@ const menuItems = [
 
     // Buttercream Cakes
     { id: 28, name: "Chocolate Buttercream Delight", category: "Creamy Cakes", desc: "Classic chocolate cake draped in lush buttercream.", weight: "1/2 kg", price: 750, image: "assets/chocolate bc cake.jpeg", tags: ["Bestseller", "Rich Chocolate"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 750 }, { name: "1kg", price: 1100 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 750 }, { name: "1kg", price: 1450 }] },
     { id: 29, name: "Golden Butterscotch Dream", category: "Creamy Cakes", desc: "Soft butterscoth base layered with rich buttercream.", weight: "1/2 kg", price: 700, image: "assets/Butterscotch cake with Bc..jpeg", tags: ["Signature"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 700 }, { name: "1kg", price: 900 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 700 }, { name: "1kg", price: 1350 }] },
     { id: 30, name: "Vanilla Buterrcream Bliss", category: "Creamy Cakes", desc: "Elegent, vanilla sponge with soft buttercream.", weight: "1/2 kg", price: 750, image: "assets/Vanilla cake with chocolate Bc..jpeg", tags: ["Premium"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 750 }, { name: "1kg", price: 1300 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 750 }, { name: "1kg", price: 1450 }] },
     { id: 31, name: "Triple Layer Chocolate Indulgence", category: "Creamy Cakes", desc: "Three luxurious layers of deep chocolate goodness.(ganache, buttercream, whipped cream)", weight: "1/2 kg", price: 850, image: "assets/Chocolate cake with ganache layering and Bc. frosting.jpg", tags: ["Rich Chocolate", "Premium"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 850 }, { name: "1kg", price: 1500 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 850 }, { name: "1kg", price: 1650 }] },
     { id: 32, name: "Red Velvet Buttercream Bliss", category: "Creamy Cakes", desc: "Velvety sponge layered with soft buttercream.", weight: "1/2 kg", price: 850, image: "assets/red valvet cake with buttercream.jpeg", tags: ["Signature"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 850 }, { name: "1kg", price: 1400 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 850 }, { name: "1kg", price: 1650 }] },
     { id: 33, name: "Signature Red Velvet Cheesed Frost", category: "Creamy Cakes", desc: "Our famous red velvet with rich cream cheese.", weight: "1/2 kg", price: 900, image: "assets/red valvet cake creamcheese.jpg", tags: ["Cream Cheese", "Bestseller"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 900 }, { name: "1kg", price: 1600 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 900 }, { name: "1kg", price: 1750 }] },
 
     // Cheesecakes
     { id: 34, name: "Blueberry Velvet Cheesecake", category: "Cheesecakes", desc: "Creamy baked cheesecake topped with fresh blueberries.", weight: "1/2 kg", price: 800, image: "assets/Blueberry cheese cake.png", tags: ["Cream Cheese", "Fresh Fruit"],
@@ -118,21 +118,21 @@ const menuItems = [
 
     // Customized Celebration Cakes
     { id: 37, name: "Golden Whip Vanilla", category: "Creamy Cakes", desc: "Sweet vanillan sponge dipped in layers of whipped cream.", weight: "1/2 kg", price: 600, image: "assets/vanilla whpped cream cake.jpeg", tags: ["Signature"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 600 }, { name: "1kg", price: 800 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 600 }, { name: "1kg", price: 1150 }] },
     { id: 38, name: "Choco-Whip Cake", category: "Creamy Cakes", desc: "Rich chocolate cake layered with silky whipped cream.", weight: "1/2 kg", price: 700, image: "assets/chocolate whipped cream cake.jpeg", tags: ["Rich Chocolate"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 700 }, { name: "1kg", price: 900 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 700 }, { name: "1kg", price: 1350 }] },
     { id: 39, name: "Caramel Butterscotch Fantasy", category: "Creamy Cakes", desc: "Drizzled with caramel sauce and whipped cream.", weight: "1/2 kg", price: 700, image: "assets/Butterscotch Cake with Caramel Sauce & Whipped Cream.jpeg", tags: ["Bestseller"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 700 }, { name: "1kg", price: 1100 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 700 }, { name: "1kg", price: 1350 }] },
     { id: 40, name: "Blueberry Velvet Dream", category: "Creamy Cakes", desc: "Beautifully decorated cake infused with blueberry essence and whipped cream.", weight: "1/2 kg", price: 900, image: "assets/Blue berry whipped cream cake.jpeg", tags: ["Fresh Fruit"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 900 }, { name: "1kg", price: 1300 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 900 }, { name: "1kg", price: 1750 }] },
     { id: 41, name: "Strawberry Bloom Cake", category: "Creamy Cakes", desc: "A pink-hued strawberry cake kissed with soft whipped cream.", weight: "1/2 kg", price: 900, image: "assets/Strawberry whipped cream cake.jpeg", tags: ["Fresh Fruit"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 900 }, { name: "1kg", price: 1100 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 900 }, { name: "1kg", price: 1750 }] },
     { id: 43, name: "Royal Rasmalai Fusion", category: "Creamy Cakes", desc: "A rich fusion of indian rasmalai, whipped cream and cake.", weight: "1/2 kg", price: 800, image: "assets/rasmalai cake.jpeg", tags: ["Signature", "Premium"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 800 }, { name: "1kg", price: 1500 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 800 }, { name: "1kg", price: 1550 }] },
     { id: 42, name: "Pineapple Paradise", category: "Creamy Cakes", desc: "Tropical goodness loaded with fresh pineapple chunks and smooth whipped cream.", weight: "1/2 kg", price: 800, image: "assets/pineapple cake.jpeg", tags: ["Fresh Fruit", "Signature"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 800 }, { name: "1kg", price: 1200 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 800 }, { name: "1kg", price: 1550 }] },
     { id: 44, name: "Mango Delight", category: "Creamy Cakes", desc: "A rich fusion of classic Indian mangoes, whipped cream and cake.", weight: "1/2 kg", price: 900, image: "assets/mango cake.jpeg", tags: ["Signature", "Seasonal"],
-      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 900 }, { name: "1kg", price: 1500 }] },
+      hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 900 }, { name: "1kg", price: 1750 }] },
 
     // Brownies
     { id: 45, name: "Fudgy Walnut Brownie", category: "Brownies & Mousse", desc: "Dense, gooey chocolate loaded with crunchy walnuts.", weight: "Per piece", price: 80, image: "assets/Walnut Brownie.png", tags: ["Rich Chocolate", "Nutty"] },
