@@ -94,25 +94,25 @@ const menuItems = [
       hasOptions: true, customDecorNote: true, options: [{ name: "1/2 kg", price: 900 }, { name: "1kg", price: 1750 }] },
 
     // Cheesecakes
-    { id: 34, name: "Blueberry Velvet Cheesecake", category: "Cheesecakes", desc: "Creamy baked cheesecake topped with fresh blueberries.", weight: "1/2 kg", price: 800, image: "assets/Blueberry cheese cake.png", tags: ["Cream Cheese", "Fresh Fruit"],
+    { id: 34, name: "Blueberry Velvet Cheesecake", category: "Cheesecakes", desc: "Creamy baked cheesecake topped with fresh blueberries.", weight: "1/2 kg", price: 900, image: "assets/Blueberry cheese cake.png", tags: ["Cream Cheese", "Fresh Fruit"],
+      hasOptions: true,
+      options: [
+          { name: "1/2 kg", price: 900 },
+          { name: "1kg", price: 1750 }
+      ]
+    },
+    { id: 35, name: "Strawberry Bliss Cheesecake", category: "Cheesecakes", desc: "Sweet, tangy, and bursting with fresh strawberry flavor.", weight: "1/2 kg", price: 800, image: "assets/Strawberry cheese cake.png", tags: ["Cream Cheese", "Fresh Fruit"],
       hasOptions: true,
       options: [
           { name: "1/2 kg", price: 800 },
-          { name: "1kg", price: 1600 }
+          { name: "1kg", price: 1550 }
       ]
     },
-    { id: 35, name: "Strawberry Bliss Cheesecake", category: "Cheesecakes", desc: "Sweet, tangy, and bursting with fresh strawberry flavor.", weight: "1/2 kg", price: 700, image: "assets/Strawberry cheese cake.png", tags: ["Cream Cheese", "Fresh Fruit"],
+    { id: 36, name: "Lotus Biscoff Heaven", category: "Cheesecakes", desc: "irresistible caramelized cookie cheesecake, biscoff cheesecake.", weight: "1/2 kg", price: 750, image: "assets/Biscoff cheese cake.png", tags: ["Premium", "Bestseller"],
       hasOptions: true,
       options: [
-          { name: "1/2 kg", price: 700 },
-          { name: "1kg", price: 1400 }
-      ]
-    },
-    { id: 36, name: "Lotus Biscoff Heaven", category: "Cheesecakes", desc: "irresistible caramelized cookie cheesecake, biscoff cheesecake.", weight: "1/2 kg", price: 600, image: "assets/Biscoff cheese cake.png", tags: ["Premium", "Bestseller"],
-      hasOptions: true,
-      options: [
-          { name: "1/2 kg", price: 600 },
-          { name: "1kg", price: 1200 }
+          { name: "1/2 kg", price: 750 },
+          { name: "1kg", price: 1450 }
       ]
     },
 
@@ -145,17 +145,17 @@ const menuItems = [
     { id: 50, name: "Mango Sunshine Mousse", category: "Brownies & Mousse", desc: "Seasonal favorite made with fresh Alphonso mangoes.", weight: "Per cup", price: 60, image: "assets/Mango mousse.png", tags: ["Signature", "Fresh Fruit", "Seasonal"] },
 
         // Cookies
-    { id: 51, name: "Wheat chcochips cookies", category: "Cookies", desc: "The goodness of whole wheat meets natural jaggery sweetness and indulgent chocolate chips in every bite", weight: "100gm (8 pcs)", price: 180, image: "assets/Wheat chcochips cookies.png", tags: ["Bestseller"] },
-    { id: 52, name: "Ragi Choco almond cookies", category: "Cookies", desc: "Rich in flavor and texture, these ragi cookies bring together nutty almonds and chocolatey goodness.", weight: "100gm (8 pcs)", price: 180, image: "assets/Ragi Choco Almond cookies.png", tags: ["Nutty", "Rich Chocolate"] },
-    { id: 53, name: "Ragi Cookies", category: "Cookies", desc: "Lightly crisp and naturally wholesome, perfect for everyday healthy indulgence.", weight: "100gm (8 pcs)", price: 180, image: "assets/Ragi cookies.png", tags: [] },
-    { id: 54, name: "Ragi Oats Cookies", category: "Cookies", desc: "Nutritious ragi and fiber-rich oats come together in a cookie that's both satisfying and delicious.", weight: "100gm (8 pcs)", price: 180, image: "assets/Ragi Oats Cookies.png", tags: [] },
-    { id: 55, name: "Ragi Flaxseed oats cookies", category: "Cookies", desc: "Crafted with ragi, oats, and flaxseeds for a satisfying snack that supports mindful eating", weight: "100gm (8 pcs)", price: 180, image: "assets/Ragi Flaxseed oats cookies.png", tags: [] },
-    { id: 56, name: "Oats chochips cookies", category: "Cookies", desc: "Comforting, delicious, and loaded with choco chips—an everyday favorite for all ages.", weight: "100gm (8 pcs)", price: 180, image: "assets/Oats chochips cookies.png", tags: ["Bestseller"] },
-    { id: 57, name: "Oats almond Cookies", category: "Cookies", desc: "Rich in flavor and texture, these cookies make a delightful tea-time companion.", weight: "100gm (8 pcs)", price: 180, image: "assets/Oats almond cookies.png", tags: ["Nutty"] },
-    { id: 58, name: "Red velvet cookies", category: "Cookies", desc: "Soft, rich, and irresistibly indulgent, these red velvet cookies offer a touch of luxury in every bite.", weight: "100gm (8 pcs)", price: 180, image: "assets/Redvelvet cookies.png", tags: ["Signature"] },
-    { id: 59, name: "Multigrain cookies", category: "Cookies", desc: "Packed with the goodness of multiple grains, these cookies are perfect for mindful snacking.", weight: "100gm (8 pcs)", price: 200, image: "assets/Multigrain cookies.png", tags: [] },
-    { id: 60, name: "Ginger Snap", category: "Cookies", desc: "Crisp and aromatic cookies infused with the warm, comforting flavor of ginger.", weight: "100gm (8 pcs)", price: 180, image: "assets/Ginger Snap.png", tags: ["Signature"] },
-    { id: 61, name: "Nutty Mutty Cookies", category: "Cookies", desc: "A delightful medley of premium nuts baked into rich, crunchy cookies bursting with flavor.", weight: "100gm (8 pcs)", price: 180, image: "assets/Nutty mutty cookies.png", tags: ["Nutty"] },
+    { id: 51, name: "Wheat chcochips cookies", category: "Cookies", desc: "The goodness of whole wheat meets natural jaggery sweetness and indulgent chocolate chips in every bite", weight: "100gm (8 pcs)", price: 250, image: "assets/Wheat chcochips cookies.png", tags: ["Bestseller"] },
+    { id: 52, name: "Ragi Choco almond cookies", category: "Cookies", desc: "Rich in flavor and texture, these ragi cookies bring together nutty almonds and chocolatey goodness.", weight: "100gm (8 pcs)", price: 250, image: "assets/Ragi Choco Almond cookies.png", tags: ["Nutty", "Rich Chocolate"] },
+    { id: 53, name: "Ragi Cookies", category: "Cookies", desc: "Lightly crisp and naturally wholesome, perfect for everyday healthy indulgence.", weight: "100gm (8 pcs)", price: 250, image: "assets/Ragi cookies.png", tags: [] },
+    { id: 54, name: "Ragi Oats Cookies", category: "Cookies", desc: "Nutritious ragi and fiber-rich oats come together in a cookie that's both satisfying and delicious.", weight: "100gm (8 pcs)", price: 250, image: "assets/Ragi Oats Cookies.png", tags: [] },
+    { id: 55, name: "Ragi Flaxseed oats cookies", category: "Cookies", desc: "Crafted with ragi, oats, and flaxseeds for a satisfying snack that supports mindful eating", weight: "100gm (8 pcs)", price: 250, image: "assets/Ragi Flaxseed oats cookies.png", tags: [] },
+    { id: 56, name: "Oats chochips cookies", category: "Cookies", desc: "Comforting, delicious, and loaded with choco chips—an everyday favorite for all ages.", weight: "100gm (8 pcs)", price: 250, image: "assets/Oats chochips cookies.png", tags: ["Bestseller"] },
+    { id: 57, name: "Oats almond Cookies", category: "Cookies", desc: "Rich in flavor and texture, these cookies make a delightful tea-time companion.", weight: "100gm (8 pcs)", price: 250, image: "assets/Oats almond cookies.png", tags: ["Nutty"] },
+    { id: 58, name: "Red velvet cookies", category: "Cookies", desc: "Soft, rich, and irresistibly indulgent, these red velvet cookies offer a touch of luxury in every bite.", weight: "100gm (8 pcs)", price: 250, image: "assets/Redvelvet cookies.png", tags: ["Signature"] },
+    { id: 59, name: "Multigrain cookies", category: "Cookies", desc: "Packed with the goodness of multiple grains, these cookies are perfect for mindful snacking.", weight: "100gm (8 pcs)", price: 250, image: "assets/Multigrain cookies.png", tags: [] },
+    { id: 60, name: "Ginger Snap", category: "Cookies", desc: "Crisp and aromatic cookies infused with the warm, comforting flavor of ginger.", weight: "100gm (8 pcs)", price: 250, image: "assets/Ginger Snap.png", tags: ["Signature"] },
+    { id: 61, name: "Nutty Mutty Cookies", category: "Cookies", desc: "A delightful medley of premium nuts baked into rich, crunchy cookies bursting with flavor.", weight: "100gm (8 pcs)", price: 250, image: "assets/Nutty mutty cookies.png", tags: ["Nutty"] },
 
     // Pastries
     { id: 101, name: "Bite Sized Chocolate Pastry", category: "Pastries", desc: "Delicious bite-sized chocolate pastry.", weight: "Options Available", price: 40, image: "assets/bite_sized_chocolate_pastry_1789193380398.jpg", tags: [], hasOptions: true, options: [{ name: "1 Piece", price: 40 }, { name: "Box of 10", price: 350 }] },
