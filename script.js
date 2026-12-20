@@ -321,6 +321,7 @@ const cartModalHTML = `
             <p style="text-align:center; color:var(--text-muted); margin-top: 2rem;">Your cart is empty.</p>
         </div>
         <div class="cart-footer">
+            <div class="cart-moq-warning" id="cartMoqWarning" role="alert" style="display: none;"></div>
             <div class="cart-total">
                 <span>Total:</span>
                 <span id="cartTotalValue">Rs. 0</span>
@@ -332,10 +333,338 @@ const cartModalHTML = `
     </div>
 `;
 
+const cupcakeQtyModalHTML = `
+    <!-- Cupcake Quantity Selector Modal -->
+    <div class="moq-overlay" id="cupcakeQtyOverlay" style="z-index: 1003;" onclick="closeCupcakeQtyModal()"></div>
+    <div class="moq-modal cupcake-qty-modal" id="cupcakeQtyModal" role="dialog" aria-modal="true" aria-labelledby="cupcakeQtyProductName" style="z-index: 1004;">
+        <div class="cart-header">
+            <div>
+                <h2 id="cupcakeQtyProductName" style="margin: 0 0 0.2rem 0; font-size: 1.2rem; color: var(--accent-gold);"></h2>
+                <h3 style="font-size: 0.9rem; font-weight: normal; margin: 0; color: var(--text-muted);">Select Quantity (Min. 12 pcs standalone)</h3>
+            </div>
+            <button class="close-cart" id="closeCupcakeQtyBtn" onclick="closeCupcakeQtyModal()" aria-label="Close"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="cupcake-qty-body">
+            <div class="cupcake-qty-presets" id="cupcakeQtyPresets">
+                <button type="button" class="cupcake-preset-btn" onclick="setCupcakeQtyInput(6)">6 pcs</button>
+                <button type="button" class="cupcake-preset-btn" onclick="setCupcakeQtyInput(12)">12 pcs</button>
+                <button type="button" class="cupcake-preset-btn" onclick="setCupcakeQtyInput(24)">24 pcs</button>
+                <button type="button" class="cupcake-preset-btn" onclick="setCupcakeQtyInput(36)">36 pcs</button>
+            </div>
+            <div class="cupcake-qty-stepper">
+                <button type="button" class="qty-btn" onclick="stepCupcakeQtyInput(-1)" aria-label="Decrease quantity">-</button>
+                <input type="number" id="cupcakeQtyInput" min="1" step="1" value="12" aria-label="Cupcake quantity" oninput="updateCupcakeQtySubtotal()">
+                <button type="button" class="qty-btn" onclick="stepCupcakeQtyInput(1)" aria-label="Increase quantity">+</button>
+            </div>
+            <div class="cupcake-qty-meta">
+                <span id="cupcakeQtyPriceNote"></span>
+                <span id="cupcakeQtySubtotal" class="cupcake-qty-subtotal"></span>
+            </div>
+            <div class="cupcake-qty-hint" id="cupcakeQtyHint"></div>
+            <button type="button" class="btn-primary cupcake-qty-confirm" id="confirmCupcakeQtyBtn" onclick="confirmAddCupcakeQty()">
+                Add to Cart
+            </button>
+        </div>
+    </div>
+`;
+
+const moqModalHTML = `
+    <!-- Cupcake MOQ Notice Popup -->
+    <div class="moq-overlay" id="moqOverlay" style="z-index: 1005;" onclick="closeMOQModal()"></div>
+    <div class="moq-modal" id="moqModal" role="alertdialog" aria-modal="true" aria-labelledby="moqModalTitle" aria-describedby="moqModalBody" style="z-index: 1006;">
+        <div class="moq-modal-icon" aria-hidden="true">
+            <i class="ph ph-heart"></i>
+        </div>
+        <h2 class="moq-modal-title" id="moqModalTitle">A Little Note From Us ❤️</h2>
+        <div class="moq-modal-body" id="moqModalBody">
+            <p>Our cupcakes are freshly prepared with love!</p>
+            <p>For standalone cupcake orders, we require a minimum order of 12 pieces.</p>
+            <p>Ordering a cake too? You can add fewer cupcakes to your order!</p>
+            <p class="moq-modal-thanks">Thank you for understanding.</p>
+        </div>
+        <button type="button" class="btn-primary moq-modal-btn" id="moqGotItBtn" onclick="closeMOQModal()">
+            Got It
+        </button>
+    </div>
+`;
+
+// --- Cupcake MOQ Constants & Helpers ---
+const CUPCAKE_CATEGORY = 'Cupcakes';
+const CUPCAKE_MIN_QTY = 12;
+let activeCupcakeItemId = null;
+
+function getAuthoritativeMenuItem(itemOrId) {
+    const id = typeof itemOrId === 'object' && itemOrId !== null ? Number(itemOrId.id) : Number(itemOrId);
+    return menuItems.find(m => m.id === id) || null;
+}
+
+function getItemCategory(cartItem) {
+    const menuItem = getAuthoritativeMenuItem(cartItem);
+    if (menuItem && menuItem.category) return menuItem.category;
+    return cartItem ? cartItem.category : null;
+}
+
+function isCupcakeItem(itemOrCartItem) {
+    return getItemCategory(itemOrCartItem) === CUPCAKE_CATEGORY;
+}
+
+function sanitizeQty(rawQty) {
+    const parsed = Math.floor(Number(rawQty));
+    if (!Number.isFinite(parsed) || parsed < 0) return 0;
+    return parsed;
+}
+
+function normalizeCart(rawCart) {
+    if (!Array.isArray(rawCart)) return [];
+    const normalized = [];
+    rawCart.forEach(entry => {
+        if (!entry || typeof entry !== 'object') return;
+        const menuItem = getAuthoritativeMenuItem(entry);
+        if (!menuItem) return; // Reject unknown/tampered product IDs
+        const qty = sanitizeQty(entry.qty);
+        if (qty <= 0) return;
+
+        // Re-validate price & metadata against authoritative menuItems when possible
+        let price = menuItem.price;
+        let name = menuItem.name;
+        let cartId = undefined;
+
+        if (menuItem.hasOptions && entry.cartId && typeof entry.cartId === 'string') {
+            const parts = entry.cartId.split('_');
+            const optionIndex = Number(parts[1]);
+            if (Number.isInteger(optionIndex) && menuItem.options && menuItem.options[optionIndex]) {
+                const option = menuItem.options[optionIndex];
+                cartId = `${menuItem.id}_${optionIndex}`;
+                name = `${menuItem.name} (${option.name})`;
+                price = option.price;
+            }
+        }
+
+        const cleanEntry = {
+            id: menuItem.id,
+            name: name,
+            category: menuItem.category,
+            price: price,
+            image: menuItem.image,
+            qty: qty
+        };
+        if (cartId) cleanEntry.cartId = cartId;
+
+        const existingKey = cleanEntry.cartId || cleanEntry.id;
+        const existing = normalized.find(c => (c.cartId || c.id) === existingKey);
+        if (existing) {
+            existing.qty += qty;
+        } else {
+            normalized.push(cleanEntry);
+        }
+    });
+    return normalized;
+}
+
+function getCupcakeMOQStatus(targetCart = cart) {
+    let cupcakeQty = 0;
+    let hasOtherProduct = false;
+
+    targetCart.forEach(item => {
+        const qty = sanitizeQty(item.qty);
+        if (qty <= 0) return;
+        if (isCupcakeItem(item)) {
+            cupcakeQty += qty;
+        } else {
+            hasOtherProduct = true;
+        }
+    });
+
+    const needsMOQ = cupcakeQty > 0 && !hasOtherProduct;
+    const valid = !needsMOQ || cupcakeQty >= CUPCAKE_MIN_QTY;
+    const remaining = needsMOQ && cupcakeQty < CUPCAKE_MIN_QTY ? CUPCAKE_MIN_QTY - cupcakeQty : 0;
+
+    return {
+        cupcakeQty,
+        hasOtherProduct,
+        needsMOQ,
+        valid,
+        remaining
+    };
+}
+
+function canAddCupcakeQty(itemId, addQty) {
+    const qtyToAdd = sanitizeQty(addQty);
+    if (qtyToAdd <= 0) return { allowed: false, reason: 'invalid_qty' };
+
+    const status = getCupcakeMOQStatus(cart);
+    if (status.hasOtherProduct) return { allowed: true };
+
+    const projectedCupcakeQty = status.cupcakeQty + qtyToAdd;
+    if (projectedCupcakeQty < CUPCAKE_MIN_QTY) {
+        return { allowed: false, reason: 'moq', projectedCupcakeQty };
+    }
+    return { allowed: true, projectedCupcakeQty };
+}
+
+window.showMOQModal = function() {
+    const overlay = document.getElementById('moqOverlay');
+    const modal = document.getElementById('moqModal');
+    if (!overlay || !modal) return;
+    overlay.classList.add('active');
+    modal.classList.add('active');
+    const gotItBtn = document.getElementById('moqGotItBtn');
+    if (gotItBtn) {
+        setTimeout(() => gotItBtn.focus(), 50);
+    }
+};
+
+window.closeMOQModal = function() {
+    const overlay = document.getElementById('moqOverlay');
+    const modal = document.getElementById('moqModal');
+    if (overlay) overlay.classList.remove('active');
+    if (modal) modal.classList.remove('active');
+};
+
+window.showCupcakeQtyModal = function(item) {
+    const overlay = document.getElementById('cupcakeQtyOverlay');
+    const modal = document.getElementById('cupcakeQtyModal');
+    const nameEl = document.getElementById('cupcakeQtyProductName');
+    const input = document.getElementById('cupcakeQtyInput');
+    const priceNote = document.getElementById('cupcakeQtyPriceNote');
+    const hintEl = document.getElementById('cupcakeQtyHint');
+    if (!overlay || !modal || !input) return;
+
+    activeCupcakeItemId = item.id;
+    nameEl.innerText = item.name;
+    const status = getCupcakeMOQStatus(cart);
+    const defaultQty = status.hasOtherProduct ? 1 : Math.max(1, CUPCAKE_MIN_QTY - status.cupcakeQty);
+    input.value = defaultQty;
+
+    if (priceNote) {
+        priceNote.innerText = `Rs. ${item.price} per piece`;
+    }
+    if (hintEl) {
+        if (status.cupcakeQty > 0 && !status.hasOtherProduct) {
+            hintEl.innerText = `You currently have ${status.cupcakeQty} cupcake${status.cupcakeQty === 1 ? '' : 's'} in your cart. Combined minimum is ${CUPCAKE_MIN_QTY} pcs.`;
+        } else {
+            hintEl.innerText = `Minimum ${CUPCAKE_MIN_QTY} cupcakes combined for standalone orders — or add a cake for any quantity.`;
+        }
+    }
+
+    updateCupcakeQtySubtotal();
+    overlay.classList.add('active');
+    modal.classList.add('active');
+};
+
+window.closeCupcakeQtyModal = function() {
+    const overlay = document.getElementById('cupcakeQtyOverlay');
+    const modal = document.getElementById('cupcakeQtyModal');
+    if (overlay) overlay.classList.remove('active');
+    if (modal) modal.classList.remove('active');
+    activeCupcakeItemId = null;
+};
+
+window.setCupcakeQtyInput = function(value) {
+    const input = document.getElementById('cupcakeQtyInput');
+    if (!input) return;
+    input.value = Math.max(1, sanitizeQty(value) || 1);
+    updateCupcakeQtySubtotal();
+};
+
+window.stepCupcakeQtyInput = function(delta) {
+    const input = document.getElementById('cupcakeQtyInput');
+    if (!input) return;
+    const current = sanitizeQty(input.value) || 1;
+    input.value = Math.max(1, current + delta);
+    updateCupcakeQtySubtotal();
+};
+
+window.updateCupcakeQtySubtotal = function() {
+    const input = document.getElementById('cupcakeQtyInput');
+    const subtotalEl = document.getElementById('cupcakeQtySubtotal');
+    const presets = document.querySelectorAll('.cupcake-preset-btn');
+    if (!input || !activeCupcakeItemId) return;
+
+    const item = getAuthoritativeMenuItem(activeCupcakeItemId);
+    const qty = Math.max(1, sanitizeQty(input.value) || 0);
+    if (subtotalEl && item) {
+        subtotalEl.innerText = qty > 0 ? `Subtotal: Rs. ${item.price * qty}` : '';
+    }
+    presets.forEach(btn => {
+        const val = parseInt(btn.textContent, 10);
+        btn.classList.toggle('active', val === sanitizeQty(input.value));
+    });
+};
+
+window.confirmAddCupcakeQty = function() {
+    if (!activeCupcakeItemId) return;
+    const input = document.getElementById('cupcakeQtyInput');
+    const item = getAuthoritativeMenuItem(activeCupcakeItemId);
+    if (!item || !input) return;
+
+    const qty = sanitizeQty(input.value);
+    if (qty <= 0) {
+        input.value = 1;
+        updateCupcakeQtySubtotal();
+        return;
+    }
+
+    const check = canAddCupcakeQty(item.id, qty);
+    if (!check.allowed) {
+        // Do NOT add to cart; display MOQ popup on top
+        showMOQModal();
+        return;
+    }
+
+    const existing = cart.find(c => !c.cartId && c.id === item.id);
+    if (existing) {
+        existing.qty += qty;
+    } else {
+        cart.push({
+            id: item.id,
+            name: item.name,
+            category: item.category,
+            price: item.price,
+            image: item.image,
+            qty: qty
+        });
+    }
+
+    syncMenuCardFooter(item.id);
+    saveCart();
+    updateCartUI();
+    closeCupcakeQtyModal();
+    animateCartIcon();
+    showCartFeedback(`+${qty}`);
+};
+
+function syncMenuCardFooter(itemId) {
+    const actionsContainer = document.getElementById(`footer-actions-${itemId}`);
+    if (!actionsContainer) return;
+
+    const item = getAuthoritativeMenuItem(itemId);
+    if (!item || item.hasOptions) return;
+
+    const existing = cart.find(c => !c.cartId && c.id === itemId);
+    const qty = existing ? existing.qty : 0;
+
+    if (qty > 0) {
+        actionsContainer.outerHTML = `
+            <div class="qty-selector-morphed" id="footer-actions-${itemId}">
+                <button class="qty-btn" onclick="updateQty(${itemId}, -1)">-</button>
+                <input type="text" class="qty-input" id="qty-${itemId}" value="${qty}" readonly>
+                <button class="qty-btn" onclick="updateQty(${itemId}, 1)">+</button>
+            </div>
+        `;
+    } else {
+        actionsContainer.outerHTML = `
+            <div id="footer-actions-${itemId}" style="width:100%">
+                <button class="btn-add" onclick="triggerAddToCart(${itemId}, event)">ADD</button>
+            </div>
+        `;
+    }
+}
+
 // --- Inject Components ---
 function injectComponents() {
     document.body.insertAdjacentHTML('afterbegin', navbarHTML);
-    document.body.insertAdjacentHTML('beforeend', footerHTML + floatingWaHTML + optionsModalHTML + cartModalHTML);
+    document.body.insertAdjacentHTML('beforeend', footerHTML + floatingWaHTML + optionsModalHTML + cartModalHTML + cupcakeQtyModalHTML + moqModalHTML);
 }
 
 // Global Variables
@@ -529,6 +858,39 @@ function setupEventListeners() {
     // Checkout
     checkoutBtn.addEventListener('click', handleCheckout);
 
+    // Keyboard Escape closes open modals; Enter confirms cupcake qty
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const moqModal = document.getElementById('moqModal');
+            const cupcakeModal = document.getElementById('cupcakeQtyModal');
+            if (moqModal && moqModal.classList.contains('active')) {
+                closeMOQModal();
+            } else if (cupcakeModal && cupcakeModal.classList.contains('active')) {
+                closeCupcakeQtyModal();
+            } else if (cartModal && cartModal.classList.contains('active')) {
+                closeCart();
+            }
+        } else if (e.key === 'Enter' && e.target && e.target.id === 'cupcakeQtyInput') {
+            e.preventDefault();
+            confirmAddCupcakeQty();
+        }
+    });
+
+    // Keep cart synced & re-validated across browser tabs
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'bakeShopCart') {
+            loadCart();
+            if (menuGrid) {
+                const activeCategoryBtn = document.querySelector('.filter-btn.active');
+                const activeCategory = activeCategoryBtn ? activeCategoryBtn.dataset.filter : 'All';
+                menuItems.filter(m => !m.hasOptions).forEach(m => syncMenuCardFooter(m.id));
+                if (activeCategory === 'All' && !searchInput?.value) {
+                    // Footers synced in place without re-running skeleton flicker
+                }
+            }
+        }
+    });
+
     // Filter Buttons (only if they exist on the page)
     if (filterBtns.length > 0) {
         filterBtns.forEach(btn => {
@@ -703,6 +1065,7 @@ window.closeOptionsModal = function() {
 
 window.addOptionToCart = function(itemId, optionIndex) {
     const item = menuItems.find(m => m.id === itemId);
+    if (!item || !item.options || !item.options[optionIndex]) return;
     const option = item.options[optionIndex];
     
     const cartId = `${itemId}_${optionIndex}`;
@@ -715,6 +1078,7 @@ window.addOptionToCart = function(itemId, optionIndex) {
             id: itemId,
             cartId: cartId,
             name: `${item.name} (${option.name})`,
+            category: item.category,
             price: option.price,
             image: item.image,
             qty: 1
@@ -731,8 +1095,13 @@ window.addOptionToCart = function(itemId, optionIndex) {
 function loadCart() {
     const savedCart = localStorage.getItem('bakeShopCart');
     if (savedCart) {
-        cart = JSON.parse(savedCart);
+        try {
+            cart = normalizeCart(JSON.parse(savedCart));
+        } catch (err) {
+            cart = [];
+        }
     }
+    saveCart();
     updateCartUI();
 }
 
@@ -741,10 +1110,20 @@ function saveCart() {
 }
 
 window.triggerAddToCart = function(id, event) {
-    const item = menuItems.find(m => m.id === id);
+    const item = getAuthoritativeMenuItem(id);
+    if (!item) return;
     if (item.hasOptions) {
         showOptionsModal(item);
         return;
+    }
+
+    // Enforce cupcake MOQ on add-to-cart for standalone cupcake orders
+    if (isCupcakeItem(item)) {
+        const moqStatus = getCupcakeMOQStatus(cart);
+        if (!moqStatus.hasOtherProduct && moqStatus.cupcakeQty < CUPCAKE_MIN_QTY) {
+            showCupcakeQtyModal(item);
+            return;
+        }
     }
 
     // 1. Morph Button to Qty Selector
@@ -767,7 +1146,19 @@ window.triggerAddToCart = function(id, event) {
     }
 
     // 2. Add to cart backend
-    cart.push({ ...item, qty: 1 });
+    const existing = cart.find(c => !c.cartId && c.id === id);
+    if (existing) {
+        existing.qty += 1;
+    } else {
+        cart.push({
+            id: item.id,
+            name: item.name,
+            category: item.category,
+            price: item.price,
+            image: item.image,
+            qty: 1
+        });
+    }
     saveCart();
     
     // We update cart UI immediately (which updates cart array and cartDrawer)
@@ -782,22 +1173,15 @@ window.triggerAddToCart = function(id, event) {
 }
 
 window.updateQty = function(id, change) {
-    const existing = cart.find(c => c.id === id);
+    const existing = cart.find(c => !c.cartId && c.id === id);
     if (!existing) return;
     
-    existing.qty += change;
+    existing.qty = sanitizeQty(existing.qty) + change;
     
     if (existing.qty <= 0) {
         // Remove from cart and revert button
-        cart = cart.filter(c => c.id !== id);
-        const actionsContainer = document.getElementById(`footer-actions-${id}`);
-        if (actionsContainer) {
-            actionsContainer.outerHTML = `
-                <div id="footer-actions-${id}" style="width:100%">
-                    <button class="btn-add" onclick="triggerAddToCart(${id}, event)">ADD</button>
-                </div>
-            `;
-        }
+        cart = cart.filter(c => !(!c.cartId && c.id === id));
+        syncMenuCardFooter(id);
     } else {
         // Update input field and animate
         const input = document.getElementById(`qty-${id}`);
@@ -811,6 +1195,26 @@ window.updateQty = function(id, change) {
     
     saveCart();
     updateCartUI();
+
+    if (change > 0 && window.gsap) {
+        animateCartIcon();
+    }
+};
+
+window.updateCartItemQty = function(cartKey, change) {
+    const existing = cart.find(c => String(c.cartId || c.id) === String(cartKey));
+    if (!existing) return;
+
+    existing.qty = sanitizeQty(existing.qty) + change;
+    if (existing.qty <= 0) {
+        cart = cart.filter(c => String(c.cartId || c.id) !== String(cartKey));
+    }
+
+    saveCart();
+    updateCartUI();
+    if (!existing.cartId) {
+        syncMenuCardFooter(existing.id);
+    }
 
     if (change > 0 && window.gsap) {
         animateCartIcon();
@@ -885,7 +1289,7 @@ function animateCartIcon() {
     }
 }
 
-function showCartFeedback() {
+function showCartFeedback(text = "+1") {
     if (!cartBtn) return;
     let feedback = document.querySelector('.cart-feedback-float');
     if (!feedback) {
@@ -894,7 +1298,8 @@ function showCartFeedback() {
         cartBtn.parentElement.appendChild(feedback); 
     }
     
-    feedback.innerText = "+1";
+    feedback.innerText = text;
+    if (!window.gsap) return;
     
     gsap.killTweensOf(feedback);
     gsap.fromTo(feedback, 
@@ -908,17 +1313,38 @@ function showCartFeedback() {
 }
 
 window.removeFromCart = function(cartId) {
-    cart = cart.filter(c => (c.cartId || c.id) != cartId);
+    cart = cart.filter(c => String(c.cartId || c.id) !== String(cartId));
     saveCart();
     updateCartUI();
     // Also reset the menu card footer if we are on the menu page
-    const actionsContainer = document.getElementById(`footer-actions-${cartId}`);
-    if (actionsContainer) {
-        actionsContainer.outerHTML = `
-            <div id="footer-actions-${cartId}" style="width:100%">
-                <button class="btn-add" onclick="triggerAddToCart(${cartId}, event)">ADD</button>
-            </div>
-        `;
+    syncMenuCardFooter(Number(cartId));
+}
+
+function updateCartMOQState() {
+    const warningEl = document.getElementById('cartMoqWarning');
+    const status = getCupcakeMOQStatus(cart);
+
+    if (warningEl) {
+        if (!status.valid) {
+            warningEl.style.display = 'flex';
+            warningEl.innerHTML = `
+                <i class="ph ph-warning-circle" aria-hidden="true"></i>
+                <div>
+                    <strong>Minimum 12 cupcakes required</strong> for standalone cupcake orders
+                    (${status.cupcakeQty}/${CUPCAKE_MIN_QTY} in cart). Add ${status.remaining} more cupcake${status.remaining === 1 ? '' : 's'}, or add a cake or any other product to checkout.
+                </div>
+            `;
+        } else {
+            warningEl.style.display = 'none';
+            warningEl.innerHTML = '';
+        }
+    }
+
+    if (checkoutBtn) {
+        const shouldDisable = cart.length === 0 || !status.valid;
+        checkoutBtn.disabled = shouldDisable;
+        checkoutBtn.setAttribute('aria-disabled', shouldDisable ? 'true' : 'false');
+        checkoutBtn.classList.toggle('btn-disabled', shouldDisable);
     }
 }
 
@@ -936,6 +1362,7 @@ function updateCartUI() {
             </div>
         `;
         cartTotalValue.innerText = 'Rs. 0';
+        updateCartMOQState();
         return;
     }
     
@@ -943,6 +1370,7 @@ function updateCartUI() {
     let total = 0;
     
     cart.forEach((item, index) => {
+        const itemKey = String(item.cartId || item.id);
         const itemTotal = item.price * item.qty;
         total += itemTotal;
         
@@ -953,10 +1381,15 @@ function updateCartUI() {
             <div class="cart-item-info">
                 <div class="cart-item-title">${item.name}</div>
                 <div class="cart-item-price">Rs. ${item.price} x ${item.qty}</div>
+                <div class="cart-item-qty">
+                    <button type="button" class="cart-qty-btn" onclick="updateCartItemQty('${itemKey}', -1)" aria-label="Decrease quantity">-</button>
+                    <span class="cart-qty-value">${item.qty}</span>
+                    <button type="button" class="cart-qty-btn" onclick="updateCartItemQty('${itemKey}', 1)" aria-label="Increase quantity">+</button>
+                </div>
             </div>
             <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
                 <div style="font-weight:700; color:var(--accent-gold)">Rs. ${itemTotal}</div>
-                <button class="cart-item-remove" onclick="removeFromCart('${item.cartId || item.id}')">
+                <button class="cart-item-remove" onclick="removeFromCart('${itemKey}')" aria-label="Remove ${item.name}">
                     <i class="ph ph-trash"></i>
                 </button>
             </div>
@@ -973,10 +1406,12 @@ function updateCartUI() {
     });
     
     cartTotalValue.innerText = `Rs. ${total}`;
+    updateCartMOQState();
 }
 
 function openCart() {
     if (cartModal && modalOverlay) {
+        updateCartMOQState();
         cartModal.classList.add('active');
         modalOverlay.classList.add('active');
     }
@@ -990,7 +1425,18 @@ function closeCart() {
 }
 
 function handleCheckout() {
+    // Re-normalize from localStorage / live cart to guard against direct manipulation
+    cart = normalizeCart(cart);
+    saveCart();
+    updateCartUI();
+
     if (cart.length === 0) return;
+
+    const moqStatus = getCupcakeMOQStatus(cart);
+    if (!moqStatus.valid) {
+        showMOQModal();
+        return;
+    }
     
     let message = "Hi Latifa! I would like to place an order:%0A%0A";
     let total = 0;
