@@ -77,7 +77,7 @@ const menuItems = [
     { id: 25, name: "Chocolate Ganache Cupcake", category: "Cupcakes", desc: "Intensely chocolatey cupcakes for true cocoa lovers.", weight: "MOQ 12 pcs", price: 35, image: "assets/Chocolate Ganache Cupcake.png", tags: ["Rich Chocolate"] },
     { id: 26, name: "Royal Date Walnut Cupcake", category: "Cupcakes", desc: "Naturally sweet dates and toasted walnuts come together in this comforting treat.", weight: "MOQ 12 pcs", price: 40, image: "assets/date_walnut_bare.png", tags: ["Nutty"] },
     { id: 27, name: "Mocha Walnut Cupcake", category: "Cupcakes", desc: "Rich coffee flavors paired with crunchy walnuts in a perfectly moist cupcake.", weight: "MOQ 12 pcs", price: 30, image: "assets/mocha_walnut_bare.png", tags: ["Nutty"] },
-    { id: 100, name: "Mini Cupcakes", category: "Cupcakes", desc: "Bite-sized delights perfect for any celebration.", weight: "MOQ 50 pcs", price: 15, image: "assets/mini_cupcakes_bare.png", tags: ["Bestseller"] },
+    { id: 100, name: "Mini Cupcakes", category: "Cupcakes", desc: "Bite-sized delights perfect for any celebration.", weight: "MOQ 25 pcs", price: 20, image: "assets/mini_cupcakes_bare.png", tags: ["Bestseller"] },
 
     // Buttercream Cakes
     { id: 28, name: "Chocolate Buttercream Delight", category: "Creamy Cakes", desc: "Classic chocolate cake draped in lush buttercream.", weight: "1/2 kg", price: 750, image: "assets/chocolate bc cake.jpeg", tags: ["Bestseller", "Rich Chocolate"],
