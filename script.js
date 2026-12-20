@@ -1,64 +1,64 @@
 // --- Menu Data ---
 const menuItems = [
     // Healthy Cakes
-    { id: 1, name: "Rustic Wheat Loaf", category: "Healthy Cakes", desc: "A wholesome, fiber-rich loaf baked to perfection.", weight: "1/2 kg", price: 400, image: "assets/Plain Wheat Cake.png", tags: [],
-      hasOptions: true,
-      options: [
-          { name: "1/2 kg", price: 400 },
-          { name: "1kg", price: 700 }
-      ]
-    },
-    { id: 2, name: "Superseed Power Cake", category: "Healthy Cakes", desc: "Packed with nutritious seeds for a healthy crunch.", weight: "1/2 kg", price: 500, image: "assets/Super Seed Health Cake.png", tags: ["Bestseller", "Nutty"],
+    { id: 1, name: "Rustic Wheat Loaf", category: "Healthy Cakes", desc: "A wholesome, fiber-rich loaf baked to perfection. Made with wheat.", weight: "1/2 kg", price: 500, image: "assets/Plain Wheat Cake.png", tags: [],
       hasOptions: true,
       options: [
           { name: "1/2 kg", price: 500 },
-          { name: "1kg", price: 900 }
+          { name: "1kg", price: 800 }
       ]
     },
-    { id: 3, name: "Royal Date Walnut Cake", category: "Healthy Cakes", desc: "Naturally sweetened with premium dates and crunchy walnuts.", weight: "1/2 kg", price: 550, image: "assets/Date Walnut Health Cake.png", tags: ["Signature", "Nutty"],
+    { id: 2, name: "Superseed Power Cake", category: "Healthy Cakes", desc: "Packed with nutritious seeds for a healthy crunch. Made with wheat.", weight: "1/2 kg", price: 600, image: "assets/Super Seed Health Cake.png", tags: ["Bestseller", "Nutty"],
       hasOptions: true,
       options: [
-          { name: "1/2 kg", price: 550 },
-          { name: "1kg", price: 950 }
+          { name: "1/2 kg", price: 600 },
+          { name: "1kg", price: 1000 }
       ]
     },
-    { id: 4, name: "Signature Fruit & Nut Loaf", category: "Healthy Cakes", desc: "A delightful mix of fresh fruits and roasted nuts.", weight: "1/2 kg", price: 550, image: "assets/Fruit and Nut Health Cake.png", tags: ["Fresh Fruit", "Nutty"],
+    { id: 3, name: "Royal Date Walnut Cake", category: "Healthy Cakes", desc: "Naturally sweetened with premium dates and crunchy walnuts. Made with wheat.", weight: "1/2 kg", price: 650, image: "assets/Date Walnut Health Cake.png", tags: ["Signature", "Nutty"],
       hasOptions: true,
       options: [
-          { name: "1/2 kg", price: 550 },
-          { name: "1kg", price: 950 }
+          { name: "1/2 kg", price: 650 },
+          { name: "1kg", price: 1050 }
+      ]
+    },
+    { id: 4, name: "Signature Fruit & Nut Loaf", category: "Healthy Cakes", desc: "A delightful mix of fresh fruits and roasted nuts. Made with wheat.", weight: "1/2 kg", price: 650, image: "assets/Fruit and Nut Health Cake.png", tags: ["Fresh Fruit", "Nutty"],
+      hasOptions: true,
+      options: [
+          { name: "1/2 kg", price: 650 },
+          { name: "1kg", price: 1050 }
       ]
     },
     
     // Tea Cakes
-    { id: 6, name: "Vanilla Cloud Block", category: "Tea Cakes", desc: "Light, airy, and delicately flavored vanilla block.", weight: "1/2 kg", price: 180, image: "assets/Vanilla Cake Block.png", tags: ["Signature"],
-      hasOptions: true, options: [{ name: "1/2 kg", price: 180 }, { name: "1kg", price: 300 }] },
-    { id: 7, name: "Choco Chip Vanilla Slice", category: "Tea Cakes", desc: "Classic vanilla studded with rich chocolate chips.", weight: "1/2 kg", price: 200, image: "assets/Vanilla Chocochip Cake Block.png", tags: ["Bestseller"],
-      hasOptions: true, options: [{ name: "1/2 kg", price: 200 }, { name: "1kg", price: 350 }] },
-    { id: 8, name: "Tutti Frutti Fiesta", category: "Tea Cakes", desc: "A nostalgic treat bursting with colorful candied fruits.", weight: "1/2 kg", price: 200, image: "assets/Tootifrooti Cake Block.png", tags: ["Fresh Fruit"],
-      hasOptions: true, options: [{ name: "1/2 kg", price: 200 }, { name: "1kg", price: 350 }] },
-    { id: 9, name: "Belgian Choco Block", category: "Tea Cakes", desc: "Intense dark chocolate flavor in every bite.", weight: "1/2 kg", price: 250, image: "assets/chocolate cake block.jpeg", tags: ["Rich Chocolate"],
-      hasOptions: true, options: [{ name: "1/2 kg", price: 250 }, { name: "1kg", price: 450 }] },
-    { id: 10, name: "Pineapple Paradise", category: "Tea Cakes", desc: "Tropical goodness loaded with fresh pineapple chunks.", weight: "1/2 kg", price: 250, image: "assets/Pineapple Cake Block.png", tags: ["Fresh Fruit"],
-      hasOptions: true, options: [{ name: "1/2 kg", price: 250 }, { name: "1kg", price: 450 }] },
-    { id: 11, name: "Mocha Walnut Block", category: "Tea Cakes", desc: "The perfect pairing of rich coffee and roasted walnuts.", weight: "1/2 kg", price: 250, image: "assets/Coffee Walnut Cake Block.png", tags: ["Nutty", "Signature"],
+    { id: 6, name: "Vanilla Cloud Block", category: "Tea Cakes", desc: "Light, airy, and delicately flavored vanilla block. Made with maida.", weight: "1/2 kg", price: 220, image: "assets/Vanilla Cake Block.png", tags: ["Signature"],
+      hasOptions: true, options: [{ name: "1/2 kg", price: 220 }, { name: "1kg", price: 300 }] },
+    { id: 7, name: "Choco Chip Vanilla Slice", category: "Tea Cakes", desc: "Classic vanilla studded with rich chocolate chips. Made with maida.", weight: "1/2 kg", price: 250, image: "assets/Vanilla Chocochip Cake Block.png", tags: ["Bestseller"],
+      hasOptions: true, options: [{ name: "1/2 kg", price: 250 }, { name: "1kg", price: 350 }] },
+    { id: 8, name: "Tutti Frutti Fiesta", category: "Tea Cakes", desc: "A nostalgic treat bursting with colorful candied fruits. Made with maida.", weight: "1/2 kg", price: 250, image: "assets/Tootifrooti Cake Block.png", tags: ["Fresh Fruit"],
+      hasOptions: true, options: [{ name: "1/2 kg", price: 250 }, { name: "1kg", price: 350 }] },
+    { id: 9, name: "Belgian Choco Block", category: "Tea Cakes", desc: "Intense dark chocolate flavor in every bite. Made with maida.", weight: "1/2 kg", price: 300, image: "assets/chocolate cake block.jpeg", tags: ["Rich Chocolate"],
+      hasOptions: true, options: [{ name: "1/2 kg", price: 300 }, { name: "1kg", price: 450 }] },
+    { id: 10, name: "Pineapple Paradise", category: "Tea Cakes", desc: "Tropical goodness loaded with fresh pineapple chunks. Made with maida.", weight: "1/2 kg", price: 300, image: "assets/Pineapple Cake Block.png", tags: ["Fresh Fruit"],
+      hasOptions: true, options: [{ name: "1/2 kg", price: 300 }, { name: "1kg", price: 450 }] },
+    { id: 11, name: "Mocha Walnut Block", category: "Tea Cakes", desc: "The perfect pairing of rich coffee and roasted walnuts. Made with maida.", weight: "1/2 kg", price: 250, image: "assets/Coffee Walnut Cake Block.png", tags: ["Nutty", "Signature"],
       hasOptions: true, options: [{ name: "1/2 kg", price: 250 }, { name: "1kg", price: 400 }] },
-    { id: 12, name: "Majestic Walnut Slice", category: "Tea Cakes", desc: "A moist tea cake packed with sweet dates and crunchy walnuts, perfect with coffee or chai.", weight: "1/2 kg", price: 280, image: "assets/Date Walnut Cake Block.png", tags: ["Nutty"],
-      hasOptions: true, options: [{ name: "1/2 kg", price: 280 }, { name: "1kg", price: 500 }] },
-    { id: 13, name: "Hazelnut Praline Block", category: "Tea Cakes", desc: "Warm hazelnut flavors wrapped in a soft tea cake", weight: "1/2 kg", price: 270, image: "assets/Hazelnut Cake Block.png", tags: ["Premium", "Nutty"],
-      hasOptions: true, options: [{ name: "1/2 kg", price: 270 }, { name: "1kg", price: 500 }] },
-    { id: 14, name: "Strawberry Velvet Slice", category: "Tea Cakes", desc: "Soft velvet cake layered with fresh strawberries.", weight: "1/2 kg", price: 300, image: "assets/stawberry cake block.jpeg", tags: ["Fresh Fruit"],
-      hasOptions: true, options: [{ name: "1/2 kg", price: 300 }, { name: "1kg", price: 500 }] },
-    { id: 15, name: "Blueberry Bliss Block", category: "Tea Cakes", desc: "Bursting with juicy, antioxidant-rich blueberries.", weight: "1/2 kg", price: 300, image: "assets/Blue berry cake block.jpeg", tags: ["Fresh Fruit", "Bestseller"],
-      hasOptions: true, options: [{ name: "1/2 kg", price: 300 }, { name: "1kg", price: 500 }] },
+    { id: 12, name: "Majestic Walnut Slice", category: "Tea Cakes", desc: "A moist tea cake packed with sweet dates and crunchy walnuts, perfect with coffee or chai. Made with maida.", weight: "1/2 kg", price: 350, image: "assets/Date Walnut Cake Block.png", tags: ["Nutty"],
+      hasOptions: true, options: [{ name: "1/2 kg", price: 350 }, { name: "1kg", price: 500 }] },
+    { id: 13, name: "Hazelnut Praline Block", category: "Tea Cakes", desc: "Warm hazelnut flavors wrapped in a soft tea cake. Made with maida.", weight: "1/2 kg", price: 350, image: "assets/Hazelnut Cake Block.png", tags: ["Premium", "Nutty"],
+      hasOptions: true, options: [{ name: "1/2 kg", price: 350 }, { name: "1kg", price: 500 }] },
+    { id: 14, name: "Strawberry Velvet Slice", category: "Tea Cakes", desc: "Soft velvet cake layered with fresh strawberries. Made with maida.", weight: "1/2 kg", price: 350, image: "assets/stawberry cake block.jpeg", tags: ["Fresh Fruit"],
+      hasOptions: true, options: [{ name: "1/2 kg", price: 350 }, { name: "1kg", price: 500 }] },
+    { id: 15, name: "Blueberry Bliss Block", category: "Tea Cakes", desc: "Bursting with juicy, antioxidant-rich blueberries. Made with maida.", weight: "1/2 kg", price: 350, image: "assets/Blue berry cake block.jpeg", tags: ["Fresh Fruit", "Bestseller"],
+      hasOptions: true, options: [{ name: "1/2 kg", price: 350 }, { name: "1kg", price: 500 }] },
 
     // Wheat & Jaggery with Ganache Cakes (Mapped to Healthy Cakes)
-    { id: 16, name: "Sugar-Free Ganache Indulgence", category: "Healthy Cakes", desc: "Guilt-free decadence made with zero refined sugar.", weight: "1/2 kg", price: 650, image: "assets/wheat jagery cake with ganache.jpeg", tags: ["Premium", "Signature"],
+    { id: 16, name: "Sugar-Free Ganache Indulgence", category: "Healthy Cakes", desc: "Guilt-free decadence made with zero refined sugar. Made with wheat.", weight: "1/2 kg", price: 750, image: "assets/wheat jagery cake with ganache.jpeg", tags: ["Premium", "Signature"],
       hasOptions: true,
       options: [
-          { name: "Super Seeds - Normal Ganache", price: 650 },
-          { name: "Date & Walnut - Normal Ganache", price: 650 },
-          { name: "Fruit & Nut - Normal Ganache", price: 650 },
+          { name: "Super Seeds - Normal Ganache", price: 750 },
+          { name: "Date & Walnut - Normal Ganache", price: 750 },
+          { name: "Fruit & Nut - Normal Ganache", price: 750 },
           { name: "Super Seeds - Sugar Free Ganache", price: 1000 },
           { name: "Date & Walnut - Sugar Free Ganache", price: 1000 },
           { name: "Fruit & Nut - Sugar Free Ganache", price: 1000 }
