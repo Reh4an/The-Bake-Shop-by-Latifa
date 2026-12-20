@@ -340,7 +340,7 @@ const cupcakeQtyModalHTML = `
         <div class="cart-header">
             <div>
                 <h2 id="cupcakeQtyProductName" style="margin: 0 0 0.2rem 0; font-size: 1.2rem; color: var(--accent-gold);"></h2>
-                <h3 style="font-size: 0.9rem; font-weight: normal; margin: 0; color: var(--text-muted);">Select Quantity (Min. 12 pcs standalone)</h3>
+                <h3 id="cupcakeQtySubtitle" style="font-size: 0.9rem; font-weight: normal; margin: 0; color: var(--text-muted);">Select Quantity (Min. 12 pcs standalone)</h3>
             </div>
             <button class="close-cart" id="closeCupcakeQtyBtn" onclick="closeCupcakeQtyModal()" aria-label="Close"><i class="ph ph-x"></i></button>
         </div>
@@ -391,6 +391,8 @@ const moqModalHTML = `
 // --- Cupcake MOQ Constants & Helpers ---
 const CUPCAKE_CATEGORY = 'Cupcakes';
 const CUPCAKE_MIN_QTY = 12;
+const MINI_CUPCAKE_ID = 100;
+const MINI_CUPCAKE_MIN_QTY = 25;
 let activeCupcakeItemId = null;
 
 function getAuthoritativeMenuItem(itemOrId) {
@@ -404,8 +406,17 @@ function getItemCategory(cartItem) {
     return cartItem ? cartItem.category : null;
 }
 
+function isMiniCupcakeItem(itemOrCartItem) {
+    const id = typeof itemOrCartItem === 'object' && itemOrCartItem !== null ? Number(itemOrCartItem.id) : Number(itemOrCartItem);
+    return id === MINI_CUPCAKE_ID;
+}
+
 function isCupcakeItem(itemOrCartItem) {
     return getItemCategory(itemOrCartItem) === CUPCAKE_CATEGORY;
+}
+
+function isRegularCupcakeItem(itemOrCartItem) {
+    return isCupcakeItem(itemOrCartItem) && !isMiniCupcakeItem(itemOrCartItem);
 }
 
 function sanitizeQty(rawQty) {
@@ -462,29 +473,49 @@ function normalizeCart(rawCart) {
 }
 
 function getCupcakeMOQStatus(targetCart = cart) {
-    let cupcakeQty = 0;
+    let regularQty = 0;
+    let miniQty = 0;
     let hasOtherProduct = false;
 
     targetCart.forEach(item => {
         const qty = sanitizeQty(item.qty);
         if (qty <= 0) return;
-        if (isCupcakeItem(item)) {
-            cupcakeQty += qty;
+        if (isMiniCupcakeItem(item)) {
+            miniQty += qty;
+        } else if (isCupcakeItem(item)) {
+            regularQty += qty;
         } else {
             hasOtherProduct = true;
         }
     });
 
-    const needsMOQ = cupcakeQty > 0 && !hasOtherProduct;
-    const valid = !needsMOQ || cupcakeQty >= CUPCAKE_MIN_QTY;
-    const remaining = needsMOQ && cupcakeQty < CUPCAKE_MIN_QTY ? CUPCAKE_MIN_QTY - cupcakeQty : 0;
+    const regularInvalid = !hasOtherProduct && regularQty > 0 && regularQty < CUPCAKE_MIN_QTY;
+    const miniInvalid = !hasOtherProduct && miniQty > 0 && miniQty < MINI_CUPCAKE_MIN_QTY;
+    const valid = !regularInvalid && !miniInvalid;
+
+    let violationType = null;
+    if (regularInvalid && miniInvalid) {
+        violationType = 'both';
+    } else if (miniInvalid) {
+        violationType = 'mini';
+    } else if (regularInvalid) {
+        violationType = 'regular';
+    }
 
     return {
-        cupcakeQty,
+        cupcakeQty: regularQty,
+        regularQty,
+        miniQty,
+        totalCupcakeQty: regularQty + miniQty,
         hasOtherProduct,
-        needsMOQ,
-        valid,
-        remaining
+        needsMOQ: (regularQty > 0 || miniQty > 0) && !hasOtherProduct,
+        regularInvalid,
+        miniInvalid,
+        regularRemaining: regularInvalid ? CUPCAKE_MIN_QTY - regularQty : 0,
+        miniRemaining: miniInvalid ? MINI_CUPCAKE_MIN_QTY - miniQty : 0,
+        remaining: miniInvalid ? MINI_CUPCAKE_MIN_QTY - miniQty : (regularInvalid ? CUPCAKE_MIN_QTY - regularQty : 0),
+        violationType,
+        valid
     };
 }
 
@@ -495,17 +526,52 @@ function canAddCupcakeQty(itemId, addQty) {
     const status = getCupcakeMOQStatus(cart);
     if (status.hasOtherProduct) return { allowed: true };
 
-    const projectedCupcakeQty = status.cupcakeQty + qtyToAdd;
-    if (projectedCupcakeQty < CUPCAKE_MIN_QTY) {
-        return { allowed: false, reason: 'moq', projectedCupcakeQty };
+    if (isMiniCupcakeItem(itemId)) {
+        const projectedMiniQty = status.miniQty + qtyToAdd;
+        if (projectedMiniQty < MINI_CUPCAKE_MIN_QTY) {
+            return { allowed: false, reason: 'moq', mode: 'mini', projectedQty: projectedMiniQty };
+        }
+        return { allowed: true, projectedQty: projectedMiniQty };
     }
-    return { allowed: true, projectedCupcakeQty };
+
+    const projectedRegularQty = status.regularQty + qtyToAdd;
+    if (projectedRegularQty < CUPCAKE_MIN_QTY) {
+        return { allowed: false, reason: 'moq', mode: 'regular', projectedQty: projectedRegularQty };
+    }
+    return { allowed: true, projectedQty: projectedRegularQty };
 }
 
-window.showMOQModal = function() {
+window.showMOQModal = function(mode = 'regular') {
     const overlay = document.getElementById('moqOverlay');
     const modal = document.getElementById('moqModal');
+    const bodyEl = document.getElementById('moqModalBody');
     if (!overlay || !modal) return;
+
+    if (bodyEl) {
+        if (mode === 'mini') {
+            bodyEl.innerHTML = `
+                <p>Our mini cupcakes are freshly prepared with love!</p>
+                <p>For standalone mini cupcake orders, we require a minimum order of 25 pieces.</p>
+                <p>Ordering a cake too? You can add fewer mini cupcakes to your order!</p>
+                <p class="moq-modal-thanks">Thank you for understanding.</p>
+            `;
+        } else if (mode === 'both') {
+            bodyEl.innerHTML = `
+                <p>Our cupcakes are freshly prepared with love!</p>
+                <p>For standalone orders, we require a minimum of 12 regular cupcakes (combined) and 25 mini cupcakes.</p>
+                <p>Ordering a cake too? You can add fewer cupcakes to your order!</p>
+                <p class="moq-modal-thanks">Thank you for understanding.</p>
+            `;
+        } else {
+            bodyEl.innerHTML = `
+                <p>Our cupcakes are freshly prepared with love!</p>
+                <p>For standalone cupcake orders, we require a minimum order of 12 pieces.</p>
+                <p>Ordering a cake too? You can add fewer cupcakes to your order!</p>
+                <p class="moq-modal-thanks">Thank you for understanding.</p>
+            `;
+        }
+    }
+
     overlay.classList.add('active');
     modal.classList.add('active');
     const gotItBtn = document.getElementById('moqGotItBtn');
@@ -525,25 +591,49 @@ window.showCupcakeQtyModal = function(item) {
     const overlay = document.getElementById('cupcakeQtyOverlay');
     const modal = document.getElementById('cupcakeQtyModal');
     const nameEl = document.getElementById('cupcakeQtyProductName');
+    const subtitleEl = document.getElementById('cupcakeQtySubtitle');
+    const presetsEl = document.getElementById('cupcakeQtyPresets');
     const input = document.getElementById('cupcakeQtyInput');
     const priceNote = document.getElementById('cupcakeQtyPriceNote');
     const hintEl = document.getElementById('cupcakeQtyHint');
     if (!overlay || !modal || !input) return;
 
+    const isMini = isMiniCupcakeItem(item);
+    const minQty = isMini ? MINI_CUPCAKE_MIN_QTY : CUPCAKE_MIN_QTY;
+    const status = getCupcakeMOQStatus(cart);
+    const currentCategoryQty = isMini ? status.miniQty : status.regularQty;
+
     activeCupcakeItemId = item.id;
     nameEl.innerText = item.name;
-    const status = getCupcakeMOQStatus(cart);
-    const defaultQty = status.hasOtherProduct ? 1 : Math.max(1, CUPCAKE_MIN_QTY - status.cupcakeQty);
+    if (subtitleEl) {
+        subtitleEl.innerText = `Select Quantity (Min. ${minQty} pcs standalone)`;
+    }
+    if (presetsEl) {
+        const presetValues = isMini ? [12, 25, 36, 50] : [6, 12, 24, 36];
+        presetsEl.innerHTML = presetValues
+            .map(val => `<button type="button" class="cupcake-preset-btn" onclick="setCupcakeQtyInput(${val})">${val} pcs</button>`)
+            .join('');
+    }
+
+    const defaultQty = status.hasOtherProduct ? 1 : Math.max(1, minQty - currentCategoryQty);
     input.value = defaultQty;
 
     if (priceNote) {
         priceNote.innerText = `Rs. ${item.price} per piece`;
     }
     if (hintEl) {
-        if (status.cupcakeQty > 0 && !status.hasOtherProduct) {
-            hintEl.innerText = `You currently have ${status.cupcakeQty} cupcake${status.cupcakeQty === 1 ? '' : 's'} in your cart. Combined minimum is ${CUPCAKE_MIN_QTY} pcs.`;
+        if (isMini) {
+            if (currentCategoryQty > 0 && !status.hasOtherProduct) {
+                hintEl.innerText = `You currently have ${currentCategoryQty} mini cupcake${currentCategoryQty === 1 ? '' : 's'} in your cart. Standalone minimum is ${MINI_CUPCAKE_MIN_QTY} pcs.`;
+            } else {
+                hintEl.innerText = `Minimum ${MINI_CUPCAKE_MIN_QTY} mini cupcakes for standalone orders — or add a cake for any quantity.`;
+            }
         } else {
-            hintEl.innerText = `Minimum ${CUPCAKE_MIN_QTY} cupcakes combined for standalone orders — or add a cake for any quantity.`;
+            if (currentCategoryQty > 0 && !status.hasOtherProduct) {
+                hintEl.innerText = `You currently have ${currentCategoryQty} cupcake${currentCategoryQty === 1 ? '' : 's'} in your cart. Combined minimum is ${CUPCAKE_MIN_QTY} pcs.`;
+            } else {
+                hintEl.innerText = `Minimum ${CUPCAKE_MIN_QTY} cupcakes combined for standalone orders — or add a cake for any quantity.`;
+            }
         }
     }
 
@@ -608,7 +698,7 @@ window.confirmAddCupcakeQty = function() {
     const check = canAddCupcakeQty(item.id, qty);
     if (!check.allowed) {
         // Do NOT add to cart; display MOQ popup on top
-        showMOQModal();
+        showMOQModal(check.mode || 'regular');
         return;
     }
 
@@ -1120,9 +1210,12 @@ window.triggerAddToCart = function(id, event) {
     // Enforce cupcake MOQ on add-to-cart for standalone cupcake orders
     if (isCupcakeItem(item)) {
         const moqStatus = getCupcakeMOQStatus(cart);
-        if (!moqStatus.hasOtherProduct && moqStatus.cupcakeQty < CUPCAKE_MIN_QTY) {
-            showCupcakeQtyModal(item);
-            return;
+        if (!moqStatus.hasOtherProduct) {
+            const isMini = isMiniCupcakeItem(item);
+            if ((isMini && moqStatus.miniQty < MINI_CUPCAKE_MIN_QTY) || (!isMini && moqStatus.regularQty < CUPCAKE_MIN_QTY)) {
+                showCupcakeQtyModal(item);
+                return;
+            }
         }
     }
 
@@ -1326,13 +1419,17 @@ function updateCartMOQState() {
 
     if (warningEl) {
         if (!status.valid) {
+            const lines = [];
+            if (status.regularInvalid) {
+                lines.push(`<div><strong>Minimum 12 cupcakes required</strong> for standalone orders (${status.regularQty}/${CUPCAKE_MIN_QTY} in cart). Add ${status.regularRemaining} more cupcake${status.regularRemaining === 1 ? '' : 's'}, or add a cake or any other product.</div>`);
+            }
+            if (status.miniInvalid) {
+                lines.push(`<div><strong>Minimum 25 mini cupcakes required</strong> for standalone orders (${status.miniQty}/${MINI_CUPCAKE_MIN_QTY} in cart). Add ${status.miniRemaining} more mini cupcake${status.miniRemaining === 1 ? '' : 's'}, or add a cake or any other product.</div>`);
+            }
             warningEl.style.display = 'flex';
             warningEl.innerHTML = `
                 <i class="ph ph-warning-circle" aria-hidden="true"></i>
-                <div>
-                    <strong>Minimum 12 cupcakes required</strong> for standalone cupcake orders
-                    (${status.cupcakeQty}/${CUPCAKE_MIN_QTY} in cart). Add ${status.remaining} more cupcake${status.remaining === 1 ? '' : 's'}, or add a cake or any other product to checkout.
-                </div>
+                <div style="display:flex; flex-direction:column; gap:0.4rem;">${lines.join('')}</div>
             `;
         } else {
             warningEl.style.display = 'none';
@@ -1434,7 +1531,7 @@ function handleCheckout() {
 
     const moqStatus = getCupcakeMOQStatus(cart);
     if (!moqStatus.valid) {
-        showMOQModal();
+        showMOQModal(moqStatus.violationType || 'regular');
         return;
     }
     
