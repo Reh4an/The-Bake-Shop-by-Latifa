@@ -5,11 +5,26 @@
 let adminApp = null;
 let sdkCache = null;
 
+function stripQuotes(val) {
+    let s = String(val || '').trim();
+    while ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+        s = s.slice(1, -1).trim();
+    }
+    return s;
+}
+
 function readServerEnvConfig() {
-    const projectId = (process.env.FIREBASE_PROJECT_ID || '').trim();
-    const clientEmail = (process.env.FIREBASE_CLIENT_EMAIL || '').trim();
-    const privateKeyRaw = process.env.FIREBASE_PRIVATE_KEY || '';
-    const privateKey = privateKeyRaw.replace(/\\n/g, '\n').trim();
+    const projectId = stripQuotes(process.env.FIREBASE_PROJECT_ID);
+    const clientEmail = stripQuotes(process.env.FIREBASE_CLIENT_EMAIL);
+    const privateKeyRaw = stripQuotes(process.env.FIREBASE_PRIVATE_KEY);
+    // Support single-escaped (\n), double-escaped (\\n), Windows CRLF, and trailing comma from JSON paste
+    const privateKey = privateKeyRaw
+        .replace(/,$/, '')
+        .replace(/^"|"$/g, '')
+        .replace(/\\\\n/g, '\n')
+        .replace(/\\n/g, '\n')
+        .replace(/\r\n/g, '\n')
+        .trim();
 
     if (
         !projectId ||
@@ -68,14 +83,27 @@ export async function getAdminApp() {
     }
 
     const { projectId, clientEmail, privateKey } = readServerEnvConfig();
-    adminApp = sdk.initializeApp({
-        credential: sdk.cert({
-            projectId,
-            clientEmail,
-            privateKey
-        }),
-        projectId
-    });
+    try {
+        adminApp = sdk.initializeApp({
+            credential: sdk.cert({
+                projectId,
+                clientEmail,
+                privateKey
+            }),
+            projectId
+        });
+    } catch (err) {
+        console.error('[firebase-admin] cert init failed (safe format check):', JSON.stringify({
+            code: err?.code || 'unknown',
+            hasProjectId: Boolean(projectId),
+            hasClientEmail: clientEmail.includes('@'),
+            hasBeginHeader: privateKey.includes('-----BEGIN PRIVATE KEY-----'),
+            hasEndHeader: privateKey.includes('-----END PRIVATE KEY-----'),
+            keyLength: privateKey.length,
+            lineCount: privateKey.split('\n').length
+        }));
+        throw err;
+    }
     return adminApp;
 }
 
