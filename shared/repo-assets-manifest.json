@@ -1,0 +1,1116 @@
+{
+  "generatedAt": "2026-12-28T05:21:45.442Z",
+  "count": 185,
+  "assets": [
+    {
+      "path": "assets/3.jpg",
+      "folder": "assets",
+      "filename": "3.jpg",
+      "sizeBytes": 3255079
+    },
+    {
+      "path": "assets/about-hero-new.jpg",
+      "folder": "assets",
+      "filename": "about-hero-new.jpg",
+      "sizeBytes": 90389
+    },
+    {
+      "path": "assets/bento cake.jpeg",
+      "folder": "assets",
+      "filename": "bento cake.jpeg",
+      "sizeBytes": 228834
+    },
+    {
+      "path": "assets/bento_black_forest_1789224160233.jpg",
+      "folder": "assets",
+      "filename": "bento_black_forest_1789224160233.jpg",
+      "sizeBytes": 658308
+    },
+    {
+      "path": "assets/bento_chocolate_ganache_1789223867333.jpg",
+      "folder": "assets",
+      "filename": "bento_chocolate_ganache_1789223867333.jpg",
+      "sizeBytes": 627909
+    },
+    {
+      "path": "assets/bento_dutch_chocolate_1789224031455.jpg",
+      "folder": "assets",
+      "filename": "bento_dutch_chocolate_1789224031455.jpg",
+      "sizeBytes": 612534
+    },
+    {
+      "path": "assets/bento_dutch_chocolate_real.jpg",
+      "folder": "assets",
+      "filename": "bento_dutch_chocolate_real.jpg",
+      "sizeBytes": 128727
+    },
+    {
+      "path": "assets/bento_mango_real.jpg",
+      "folder": "assets",
+      "filename": "bento_mango_real.jpg",
+      "sizeBytes": 150524
+    },
+    {
+      "path": "assets/bento_nutella_hazelnut_1789224043172.jpg",
+      "folder": "assets",
+      "filename": "bento_nutella_hazelnut_1789224043172.jpg",
+      "sizeBytes": 642919
+    },
+    {
+      "path": "assets/bento_pineapple_real.jpg",
+      "folder": "assets",
+      "filename": "bento_pineapple_real.jpg",
+      "sizeBytes": 140752
+    },
+    {
+      "path": "assets/bento_red_velvet_buttercream_1789224178001.jpg",
+      "folder": "assets",
+      "filename": "bento_red_velvet_buttercream_1789224178001.jpg",
+      "sizeBytes": 619125
+    },
+    {
+      "path": "assets/bento_red_velvet_creamcheese_1789224195319.jpg",
+      "folder": "assets",
+      "filename": "bento_red_velvet_creamcheese_1789224195319.jpg",
+      "sizeBytes": 616354
+    },
+    {
+      "path": "assets/bento_strawberry_real.jpg",
+      "folder": "assets",
+      "filename": "bento_strawberry_real.jpg",
+      "sizeBytes": 156832
+    },
+    {
+      "path": "assets/bento_vanilla_whipped_cream.jpg",
+      "folder": "assets",
+      "filename": "bento_vanilla_whipped_cream.jpg",
+      "sizeBytes": 142743
+    },
+    {
+      "path": "assets/biscof cheesecake 2.jpeg",
+      "folder": "assets",
+      "filename": "biscof cheesecake 2.jpeg",
+      "sizeBytes": 303233
+    },
+    {
+      "path": "assets/Biscoff cheese cake.png",
+      "folder": "assets",
+      "filename": "Biscoff cheese cake.png",
+      "sizeBytes": 609149
+    },
+    {
+      "path": "assets/bite_sized_chocolate_pastry_1789193380398.jpg",
+      "folder": "assets",
+      "filename": "bite_sized_chocolate_pastry_1789193380398.jpg",
+      "sizeBytes": 797209
+    },
+    {
+      "path": "assets/bite_sized_dutch_chocolate_pastry_1789193412718.jpg",
+      "folder": "assets",
+      "filename": "bite_sized_dutch_chocolate_pastry_1789193412718.jpg",
+      "sizeBytes": 899183
+    },
+    {
+      "path": "assets/bite_sized_mango_pastry_1789193504478.jpg",
+      "folder": "assets",
+      "filename": "bite_sized_mango_pastry_1789193504478.jpg",
+      "sizeBytes": 766477
+    },
+    {
+      "path": "assets/bite_sized_pineapple_pastry_1789193489288.jpg",
+      "folder": "assets",
+      "filename": "bite_sized_pineapple_pastry_1789193489288.jpg",
+      "sizeBytes": 721880
+    },
+    {
+      "path": "assets/bite_sized_strawberry_pastry_1789193474808.jpg",
+      "folder": "assets",
+      "filename": "bite_sized_strawberry_pastry_1789193474808.jpg",
+      "sizeBytes": 770627
+    },
+    {
+      "path": "assets/Blue berry cake block.jpeg",
+      "folder": "assets",
+      "filename": "Blue berry cake block.jpeg",
+      "sizeBytes": 138351
+    },
+    {
+      "path": "assets/Blue berry whipped cream cake.jpeg",
+      "folder": "assets",
+      "filename": "Blue berry whipped cream cake.jpeg",
+      "sizeBytes": 132758
+    },
+    {
+      "path": "assets/Blueberry Cake Block.png",
+      "folder": "assets",
+      "filename": "Blueberry Cake Block.png",
+      "sizeBytes": 655682
+    },
+    {
+      "path": "assets/Blueberry cheese cake.png",
+      "folder": "assets",
+      "filename": "Blueberry cheese cake.png",
+      "sizeBytes": 619772
+    },
+    {
+      "path": "assets/Buttercream Cupcake.png",
+      "folder": "assets",
+      "filename": "Buttercream Cupcake.png",
+      "sizeBytes": 589059
+    },
+    {
+      "path": "assets/Butterscotch cake with Bc..jpeg",
+      "folder": "assets",
+      "filename": "Butterscotch cake with Bc..jpeg",
+      "sizeBytes": 137756
+    },
+    {
+      "path": "assets/Butterscotch Cake with Caramel Sauce & Whipped Cream.jpeg",
+      "folder": "assets",
+      "filename": "Butterscotch Cake with Caramel Sauce & Whipped Cream.jpeg",
+      "sizeBytes": 123497
+    },
+    {
+      "path": "assets/Butterscotch Cupcake.png",
+      "folder": "assets",
+      "filename": "Butterscotch Cupcake.png",
+      "sizeBytes": 579064
+    },
+    {
+      "path": "assets/Cakey Brownie.png",
+      "folder": "assets",
+      "filename": "Cakey Brownie.png",
+      "sizeBytes": 598560
+    },
+    {
+      "path": "assets/chocolate bc cake.jpeg",
+      "folder": "assets",
+      "filename": "chocolate bc cake.jpeg",
+      "sizeBytes": 168452
+    },
+    {
+      "path": "assets/chocolate cake block.jpeg",
+      "folder": "assets",
+      "filename": "chocolate cake block.jpeg",
+      "sizeBytes": 121622
+    },
+    {
+      "path": "assets/Chocolate cake with ganache layering and Bc. frosting.jpg",
+      "folder": "assets",
+      "filename": "Chocolate cake with ganache layering and Bc. frosting.jpg",
+      "sizeBytes": 3396605
+    },
+    {
+      "path": "assets/chocolate cake with rose.jpeg",
+      "folder": "assets",
+      "filename": "chocolate cake with rose.jpeg",
+      "sizeBytes": 74416
+    },
+    {
+      "path": "assets/chocolate ganache cake with strawberry.jpg",
+      "folder": "assets",
+      "filename": "chocolate ganache cake with strawberry.jpg",
+      "sizeBytes": 1370228
+    },
+    {
+      "path": "assets/Chocolate Ganache Cupcake.png",
+      "folder": "assets",
+      "filename": "Chocolate Ganache Cupcake.png",
+      "sizeBytes": 656285
+    },
+    {
+      "path": "assets/Chocolate mousse.png",
+      "folder": "assets",
+      "filename": "Chocolate mousse.png",
+      "sizeBytes": 554693
+    },
+    {
+      "path": "assets/chocolate whipped cream cake.jpeg",
+      "folder": "assets",
+      "filename": "chocolate whipped cream cake.jpeg",
+      "sizeBytes": 272234
+    },
+    {
+      "path": "assets/Coffee Walnut Cake Block.png",
+      "folder": "assets",
+      "filename": "Coffee Walnut Cake Block.png",
+      "sizeBytes": 722011
+    },
+    {
+      "path": "assets/Coffee Walnut Cupcake.png",
+      "folder": "assets",
+      "filename": "Coffee Walnut Cupcake.png",
+      "sizeBytes": 623318
+    },
+    {
+      "path": "assets/cookies.jpeg",
+      "folder": "assets",
+      "filename": "cookies.jpeg",
+      "sizeBytes": 181723
+    },
+    {
+      "path": "assets/custom_elegant_cake_1779000577498.png",
+      "folder": "assets",
+      "filename": "custom_elegant_cake_1779000577498.png",
+      "sizeBytes": 869053
+    },
+    {
+      "path": "assets/customized cake 1.jpeg",
+      "folder": "assets",
+      "filename": "customized cake 1.jpeg",
+      "sizeBytes": 174431
+    },
+    {
+      "path": "assets/customized cake 2.jpeg",
+      "folder": "assets",
+      "filename": "customized cake 2.jpeg",
+      "sizeBytes": 104310
+    },
+    {
+      "path": "assets/customized cake 3.jpeg",
+      "folder": "assets",
+      "filename": "customized cake 3.jpeg",
+      "sizeBytes": 259631
+    },
+    {
+      "path": "assets/customized cake 4.jpg",
+      "folder": "assets",
+      "filename": "customized cake 4.jpg",
+      "sizeBytes": 1383400
+    },
+    {
+      "path": "assets/customized cake 5.jpeg",
+      "folder": "assets",
+      "filename": "customized cake 5.jpeg",
+      "sizeBytes": 325418
+    },
+    {
+      "path": "assets/customized cake 6.jpeg",
+      "folder": "assets",
+      "filename": "customized cake 6.jpeg",
+      "sizeBytes": 191843
+    },
+    {
+      "path": "assets/customized cake 7.jpeg",
+      "folder": "assets",
+      "filename": "customized cake 7.jpeg",
+      "sizeBytes": 135077
+    },
+    {
+      "path": "assets/date & walnut with starwberry.jpeg",
+      "folder": "assets",
+      "filename": "date & walnut with starwberry.jpeg",
+      "sizeBytes": 410716
+    },
+    {
+      "path": "assets/date and walnut.jpeg",
+      "folder": "assets",
+      "filename": "date and walnut.jpeg",
+      "sizeBytes": 95929
+    },
+    {
+      "path": "assets/Date Walnut Cake Block.png",
+      "folder": "assets",
+      "filename": "Date Walnut Cake Block.png",
+      "sizeBytes": 685257
+    },
+    {
+      "path": "assets/Date Walnut Cupcake.png",
+      "folder": "assets",
+      "filename": "Date Walnut Cupcake.png",
+      "sizeBytes": 680626
+    },
+    {
+      "path": "assets/Date Walnut Health Cake.png",
+      "folder": "assets",
+      "filename": "Date Walnut Health Cake.png",
+      "sizeBytes": 819326
+    },
+    {
+      "path": "assets/date_walnut_bare.png",
+      "folder": "assets",
+      "filename": "date_walnut_bare.png",
+      "sizeBytes": 651805
+    },
+    {
+      "path": "assets/Dried Fruit Health Cake.png",
+      "folder": "assets",
+      "filename": "Dried Fruit Health Cake.png",
+      "sizeBytes": 818486
+    },
+    {
+      "path": "assets/Fruit and Nut Health Cake.png",
+      "folder": "assets",
+      "filename": "Fruit and Nut Health Cake.png",
+      "sizeBytes": 822498
+    },
+    {
+      "path": "assets/Ginger Snap.png",
+      "folder": "assets",
+      "filename": "Ginger Snap.png",
+      "sizeBytes": 813598
+    },
+    {
+      "path": "assets/Hazelnut Cake Block.png",
+      "folder": "assets",
+      "filename": "Hazelnut Cake Block.png",
+      "sizeBytes": 766267
+    },
+    {
+      "path": "assets/healt bake 4.jpeg",
+      "folder": "assets",
+      "filename": "healt bake 4.jpeg",
+      "sizeBytes": 410716
+    },
+    {
+      "path": "assets/health bake 1.jpeg",
+      "folder": "assets",
+      "filename": "health bake 1.jpeg",
+      "sizeBytes": 103627
+    },
+    {
+      "path": "assets/health bake 2.jpeg",
+      "folder": "assets",
+      "filename": "health bake 2.jpeg",
+      "sizeBytes": 115038
+    },
+    {
+      "path": "assets/health bake 3.jpeg",
+      "folder": "assets",
+      "filename": "health bake 3.jpeg",
+      "sizeBytes": 112542
+    },
+    {
+      "path": "assets/healthy_vegan_bakes_1779000561621.png",
+      "folder": "assets",
+      "filename": "healthy_vegan_bakes_1779000561621.png",
+      "sizeBytes": 970393
+    },
+    {
+      "path": "assets/hero section pc 1.png",
+      "folder": "assets",
+      "filename": "hero section pc 1.png",
+      "sizeBytes": 2363848
+    },
+    {
+      "path": "assets/hero section pc 2.png",
+      "folder": "assets",
+      "filename": "hero section pc 2.png",
+      "sizeBytes": 2307941
+    },
+    {
+      "path": "assets/hero section phone 1.jpeg",
+      "folder": "assets",
+      "filename": "hero section phone 1.jpeg",
+      "sizeBytes": 121908
+    },
+    {
+      "path": "assets/hero_cake_new.jpg",
+      "folder": "assets",
+      "filename": "hero_cake_new.jpg",
+      "sizeBytes": 131042
+    },
+    {
+      "path": "assets/hero_premium_cake_1779000541751.png",
+      "folder": "assets",
+      "filename": "hero_premium_cake_1779000541751.png",
+      "sizeBytes": 811864
+    },
+    {
+      "path": "assets/hero-bg-new.jpg",
+      "folder": "assets",
+      "filename": "hero-bg-new.jpg",
+      "sizeBytes": 131042
+    },
+    {
+      "path": "assets/itsgoa_1.jpg",
+      "folder": "assets",
+      "filename": "itsgoa_1.jpg",
+      "sizeBytes": 150068
+    },
+    {
+      "path": "assets/itsgoa_2.jpg",
+      "folder": "assets",
+      "filename": "itsgoa_2.jpg",
+      "sizeBytes": 169730
+    },
+    {
+      "path": "assets/itsgoa_3.jpg",
+      "folder": "assets",
+      "filename": "itsgoa_3.jpg",
+      "sizeBytes": 168679
+    },
+    {
+      "path": "assets/itsgoa_4.jpg",
+      "folder": "assets",
+      "filename": "itsgoa_4.jpg",
+      "sizeBytes": 160243
+    },
+    {
+      "path": "assets/itsgoa_5.jpg",
+      "folder": "assets",
+      "filename": "itsgoa_5.jpg",
+      "sizeBytes": 173749
+    },
+    {
+      "path": "assets/itsgoa_web_feature.jpg",
+      "folder": "assets",
+      "filename": "itsgoa_web_feature.jpg",
+      "sizeBytes": 181208
+    },
+    {
+      "path": "assets/landing_hero_new.jpg",
+      "folder": "assets",
+      "filename": "landing_hero_new.jpg",
+      "sizeBytes": 318448
+    },
+    {
+      "path": "assets/mango cake.jpeg",
+      "folder": "assets",
+      "filename": "mango cake.jpeg",
+      "sizeBytes": 92075
+    },
+    {
+      "path": "assets/Mango mousse.png",
+      "folder": "assets",
+      "filename": "Mango mousse.png",
+      "sizeBytes": 564964
+    },
+    {
+      "path": "assets/mini cupcakes.png",
+      "folder": "assets",
+      "filename": "mini cupcakes.png",
+      "sizeBytes": 1727495
+    },
+    {
+      "path": "assets/mini_cupcakes_bare.png",
+      "folder": "assets",
+      "filename": "mini_cupcakes_bare.png",
+      "sizeBytes": 559852
+    },
+    {
+      "path": "assets/mobile-logo.jpeg",
+      "folder": "assets",
+      "filename": "mobile-logo.jpeg",
+      "sizeBytes": 156417
+    },
+    {
+      "path": "assets/mobile-logo.png",
+      "folder": "assets",
+      "filename": "mobile-logo.png",
+      "sizeBytes": 1342383
+    },
+    {
+      "path": "assets/mocha_walnut_bare.png",
+      "folder": "assets",
+      "filename": "mocha_walnut_bare.png",
+      "sizeBytes": 604148
+    },
+    {
+      "path": "assets/Multigrain cookies.png",
+      "folder": "assets",
+      "filename": "Multigrain cookies.png",
+      "sizeBytes": 896953
+    },
+    {
+      "path": "assets/new_hero_bg.jpg",
+      "folder": "assets",
+      "filename": "new_hero_bg.jpg",
+      "sizeBytes": 131042
+    },
+    {
+      "path": "assets/newspaper_feature_new.jpg",
+      "folder": "assets",
+      "filename": "newspaper_feature_new.jpg",
+      "sizeBytes": 228494
+    },
+    {
+      "path": "assets/newspaper_feature.jpg",
+      "folder": "assets",
+      "filename": "newspaper_feature.jpg",
+      "sizeBytes": 226527
+    },
+    {
+      "path": "assets/Nutty mutty cookies.png",
+      "folder": "assets",
+      "filename": "Nutty mutty cookies.png",
+      "sizeBytes": 824133
+    },
+    {
+      "path": "assets/Oats almond cookies.png",
+      "folder": "assets",
+      "filename": "Oats almond cookies.png",
+      "sizeBytes": 802406
+    },
+    {
+      "path": "assets/Oats chochips cookies.png",
+      "folder": "assets",
+      "filename": "Oats chochips cookies.png",
+      "sizeBytes": 746491
+    },
+    {
+      "path": "assets/Pineapple Cake Block.png",
+      "folder": "assets",
+      "filename": "Pineapple Cake Block.png",
+      "sizeBytes": 638882
+    },
+    {
+      "path": "assets/pineapple cake.jpeg",
+      "folder": "assets",
+      "filename": "pineapple cake.jpeg",
+      "sizeBytes": 201622
+    },
+    {
+      "path": "assets/Pineapple Cupcake.png",
+      "folder": "assets",
+      "filename": "Pineapple Cupcake.png",
+      "sizeBytes": 597692
+    },
+    {
+      "path": "assets/Pineapple mousse.png",
+      "folder": "assets",
+      "filename": "Pineapple mousse.png",
+      "sizeBytes": 521832
+    },
+    {
+      "path": "assets/pista cheesecake.jpg",
+      "folder": "assets",
+      "filename": "pista cheesecake.jpg",
+      "sizeBytes": 1807480
+    },
+    {
+      "path": "assets/Plain Wheat Cake.png",
+      "folder": "assets",
+      "filename": "Plain Wheat Cake.png",
+      "sizeBytes": 769786
+    },
+    {
+      "path": "assets/premium_chocolate_pastry_1789192747692.jpg",
+      "folder": "assets",
+      "filename": "premium_chocolate_pastry_1789192747692.jpg",
+      "sizeBytes": 706702
+    },
+    {
+      "path": "assets/premium_dutch_chocolate_pastry_1789192760469.jpg",
+      "folder": "assets",
+      "filename": "premium_dutch_chocolate_pastry_1789192760469.jpg",
+      "sizeBytes": 710901
+    },
+    {
+      "path": "assets/premium_mango_pastry_1789192836031.jpg",
+      "folder": "assets",
+      "filename": "premium_mango_pastry_1789192836031.jpg",
+      "sizeBytes": 662812
+    },
+    {
+      "path": "assets/premium_pineapple_pastry_1789192824018.jpg",
+      "folder": "assets",
+      "filename": "premium_pineapple_pastry_1789192824018.jpg",
+      "sizeBytes": 619736
+    },
+    {
+      "path": "assets/premium_red_velvet_buttercream_1789192776486.jpg",
+      "folder": "assets",
+      "filename": "premium_red_velvet_buttercream_1789192776486.jpg",
+      "sizeBytes": 627168
+    },
+    {
+      "path": "assets/premium_red_velvet_creamcheese_1789192790872.jpg",
+      "folder": "assets",
+      "filename": "premium_red_velvet_creamcheese_1789192790872.jpg",
+      "sizeBytes": 709275
+    },
+    {
+      "path": "assets/premium_strawberry_pastry_1789192803604.jpg",
+      "folder": "assets",
+      "filename": "premium_strawberry_pastry_1789192803604.jpg",
+      "sizeBytes": 645441
+    },
+    {
+      "path": "assets/premium_strawberry_pastry_real.jpg",
+      "folder": "assets",
+      "filename": "premium_strawberry_pastry_real.jpg",
+      "sizeBytes": 120139
+    },
+    {
+      "path": "assets/preview_cartoon_cake.png",
+      "folder": "assets",
+      "filename": "preview_cartoon_cake.png",
+      "sizeBytes": 789906
+    },
+    {
+      "path": "assets/preview_floral_cake.png",
+      "folder": "assets",
+      "filename": "preview_floral_cake.png",
+      "sizeBytes": 806592
+    },
+    {
+      "path": "assets/preview_korean_minimal.png",
+      "folder": "assets",
+      "filename": "preview_korean_minimal.png",
+      "sizeBytes": 694381
+    },
+    {
+      "path": "assets/preview_wedding_cake.png",
+      "folder": "assets",
+      "filename": "preview_wedding_cake.png",
+      "sizeBytes": 782914
+    },
+    {
+      "path": "assets/pro cake photo.jpeg",
+      "folder": "assets",
+      "filename": "pro cake photo.jpeg",
+      "sizeBytes": 360525
+    },
+    {
+      "path": "assets/Ragi Choco Almond cookies.png",
+      "folder": "assets",
+      "filename": "Ragi Choco Almond cookies.png",
+      "sizeBytes": 740451
+    },
+    {
+      "path": "assets/Ragi cookies.png",
+      "folder": "assets",
+      "filename": "Ragi cookies.png",
+      "sizeBytes": 804385
+    },
+    {
+      "path": "assets/Ragi Flaxseed oats cookies.png",
+      "folder": "assets",
+      "filename": "Ragi Flaxseed oats cookies.png",
+      "sizeBytes": 765234
+    },
+    {
+      "path": "assets/Ragi Oats Cookies.png",
+      "folder": "assets",
+      "filename": "Ragi Oats Cookies.png",
+      "sizeBytes": 897779
+    },
+    {
+      "path": "assets/rasmalai cake.jpeg",
+      "folder": "assets",
+      "filename": "rasmalai cake.jpeg",
+      "sizeBytes": 73525
+    },
+    {
+      "path": "assets/red valvet cake creamcheese.jpg",
+      "folder": "assets",
+      "filename": "red valvet cake creamcheese.jpg",
+      "sizeBytes": 2237799
+    },
+    {
+      "path": "assets/red valvet cake with buttercream.jpeg",
+      "folder": "assets",
+      "filename": "red valvet cake with buttercream.jpeg",
+      "sizeBytes": 128667
+    },
+    {
+      "path": "assets/Red Velvet Cupcake (buttercream).png",
+      "folder": "assets",
+      "filename": "Red Velvet Cupcake (buttercream).png",
+      "sizeBytes": 1826305
+    },
+    {
+      "path": "assets/Red Velvet Cupcake (cream cheese).png",
+      "folder": "assets",
+      "filename": "Red Velvet Cupcake (cream cheese).png",
+      "sizeBytes": 589056
+    },
+    {
+      "path": "assets/Redvelvet cookies.png",
+      "folder": "assets",
+      "filename": "Redvelvet cookies.png",
+      "sizeBytes": 746930
+    },
+    {
+      "path": "assets/regular_chocolate_pastry_1789193943459.jpg",
+      "folder": "assets",
+      "filename": "regular_chocolate_pastry_1789193943459.jpg",
+      "sizeBytes": 747619
+    },
+    {
+      "path": "assets/regular_dutch_chocolate_pastry_1789223384453.jpg",
+      "folder": "assets",
+      "filename": "regular_dutch_chocolate_pastry_1789223384453.jpg",
+      "sizeBytes": 828338
+    },
+    {
+      "path": "assets/regular_mango_pastry_1789223440334.jpg",
+      "folder": "assets",
+      "filename": "regular_mango_pastry_1789223440334.jpg",
+      "sizeBytes": 693207
+    },
+    {
+      "path": "assets/regular_pineapple_pastry.jpg",
+      "folder": "assets",
+      "filename": "regular_pineapple_pastry.jpg",
+      "sizeBytes": 57937
+    },
+    {
+      "path": "assets/regular_red_velvet_buttercream_1789223396014.jpg",
+      "folder": "assets",
+      "filename": "regular_red_velvet_buttercream_1789223396014.jpg",
+      "sizeBytes": 613488
+    },
+    {
+      "path": "assets/regular_red_velvet_creamcheese_1789223408444.jpg",
+      "folder": "assets",
+      "filename": "regular_red_velvet_creamcheese_1789223408444.jpg",
+      "sizeBytes": 646302
+    },
+    {
+      "path": "assets/regular_strawberry_pastry_1789223425352.jpg",
+      "folder": "assets",
+      "filename": "regular_strawberry_pastry_1789223425352.jpg",
+      "sizeBytes": 597481
+    },
+    {
+      "path": "assets/stawberry cake block.jpeg",
+      "folder": "assets",
+      "filename": "stawberry cake block.jpeg",
+      "sizeBytes": 129047
+    },
+    {
+      "path": "assets/Strawberry Cake Block.png",
+      "folder": "assets",
+      "filename": "Strawberry Cake Block.png",
+      "sizeBytes": 655682
+    },
+    {
+      "path": "assets/Strawberry cheese cake.png",
+      "folder": "assets",
+      "filename": "Strawberry cheese cake.png",
+      "sizeBytes": 575452
+    },
+    {
+      "path": "assets/Strawberry mousse.png",
+      "folder": "assets",
+      "filename": "Strawberry mousse.png",
+      "sizeBytes": 576407
+    },
+    {
+      "path": "assets/Strawberry whipped cream cake.jpeg",
+      "folder": "assets",
+      "filename": "Strawberry whipped cream cake.jpeg",
+      "sizeBytes": 111938
+    },
+    {
+      "path": "assets/super seed health cake.jpeg",
+      "folder": "assets",
+      "filename": "super seed health cake.jpeg",
+      "sizeBytes": 77361
+    },
+    {
+      "path": "assets/Super Seed Health Cake.png",
+      "folder": "assets",
+      "filename": "Super Seed Health Cake.png",
+      "sizeBytes": 773231
+    },
+    {
+      "path": "assets/Tootifrooti Cake Block.png",
+      "folder": "assets",
+      "filename": "Tootifrooti Cake Block.png",
+      "sizeBytes": 655682
+    },
+    {
+      "path": "assets/Vanilla Cake Block.png",
+      "folder": "assets",
+      "filename": "Vanilla Cake Block.png",
+      "sizeBytes": 621898
+    },
+    {
+      "path": "assets/Vanilla cake with chocolate Bc..jpeg",
+      "folder": "assets",
+      "filename": "Vanilla cake with chocolate Bc..jpeg",
+      "sizeBytes": 102189
+    },
+    {
+      "path": "assets/Vanilla Choco-chips Cupcake.png",
+      "folder": "assets",
+      "filename": "Vanilla Choco-chips Cupcake.png",
+      "sizeBytes": 616598
+    },
+    {
+      "path": "assets/Vanilla Chocochip Cake Block.png",
+      "folder": "assets",
+      "filename": "Vanilla Chocochip Cake Block.png",
+      "sizeBytes": 652181
+    },
+    {
+      "path": "assets/vanilla whpped cream cake.jpeg",
+      "folder": "assets",
+      "filename": "vanilla whpped cream cake.jpeg",
+      "sizeBytes": 97615
+    },
+    {
+      "path": "assets/vanilla_choco_bare.png",
+      "folder": "assets",
+      "filename": "vanilla_choco_bare.png",
+      "sizeBytes": 600741
+    },
+    {
+      "path": "assets/Walnut Brownie.png",
+      "folder": "assets",
+      "filename": "Walnut Brownie.png",
+      "sizeBytes": 675469
+    },
+    {
+      "path": "assets/Wheat chcochips cookies.png",
+      "folder": "assets",
+      "filename": "Wheat chcochips cookies.png",
+      "sizeBytes": 734806
+    },
+    {
+      "path": "assets/wheat chocolate ganache cake.jpeg",
+      "folder": "assets",
+      "filename": "wheat chocolate ganache cake.jpeg",
+      "sizeBytes": 274101
+    },
+    {
+      "path": "assets/wheat jagery cake with ganache.jpeg",
+      "folder": "assets",
+      "filename": "wheat jagery cake with ganache.jpeg",
+      "sizeBytes": 263831
+    },
+    {
+      "path": "assets/wheat jagery cake with sugar free ganache.jpeg",
+      "folder": "assets",
+      "filename": "wheat jagery cake with sugar free ganache.jpeg",
+      "sizeBytes": 274101
+    },
+    {
+      "path": "og cake pics/bake shop article pg 1.jpeg",
+      "folder": "og cake pics",
+      "filename": "bake shop article pg 1.jpeg",
+      "sizeBytes": 427194
+    },
+    {
+      "path": "og cake pics/bake shop article pg 2.jpeg",
+      "folder": "og cake pics",
+      "filename": "bake shop article pg 2.jpeg",
+      "sizeBytes": 677033
+    },
+    {
+      "path": "og cake pics/bake shop article pg 3.jpeg",
+      "folder": "og cake pics",
+      "filename": "bake shop article pg 3.jpeg",
+      "sizeBytes": 654265
+    },
+    {
+      "path": "og cake pics/bake shop article pg 4.jpeg",
+      "folder": "og cake pics",
+      "filename": "bake shop article pg 4.jpeg",
+      "sizeBytes": 807762
+    },
+    {
+      "path": "og cake pics/bake shop article pg 5.jpeg",
+      "folder": "og cake pics",
+      "filename": "bake shop article pg 5.jpeg",
+      "sizeBytes": 690102
+    },
+    {
+      "path": "og cake pics/bento cake.jpeg",
+      "folder": "og cake pics",
+      "filename": "bento cake.jpeg",
+      "sizeBytes": 228834
+    },
+    {
+      "path": "og cake pics/biscof cheesecake.jpeg",
+      "folder": "og cake pics",
+      "filename": "biscof cheesecake.jpeg",
+      "sizeBytes": 303233
+    },
+    {
+      "path": "og cake pics/chocolate bc cake.jpeg",
+      "folder": "og cake pics",
+      "filename": "chocolate bc cake.jpeg",
+      "sizeBytes": 168452
+    },
+    {
+      "path": "og cake pics/Chocolate cake with ganache layering and Bc. frosting.jpg",
+      "folder": "og cake pics",
+      "filename": "Chocolate cake with ganache layering and Bc. frosting.jpg",
+      "sizeBytes": 3396605
+    },
+    {
+      "path": "og cake pics/chocolate ganache cake with strawberry.jpg",
+      "folder": "og cake pics",
+      "filename": "chocolate ganache cake with strawberry.jpg",
+      "sizeBytes": 1370228
+    },
+    {
+      "path": "og cake pics/chocolate whipped cream cake.jpeg",
+      "folder": "og cake pics",
+      "filename": "chocolate whipped cream cake.jpeg",
+      "sizeBytes": 272234
+    },
+    {
+      "path": "og cake pics/customized cake 1.jpeg",
+      "folder": "og cake pics",
+      "filename": "customized cake 1.jpeg",
+      "sizeBytes": 174431
+    },
+    {
+      "path": "og cake pics/customized cake 2.jpeg",
+      "folder": "og cake pics",
+      "filename": "customized cake 2.jpeg",
+      "sizeBytes": 104310
+    },
+    {
+      "path": "og cake pics/customized cake 3.jpeg",
+      "folder": "og cake pics",
+      "filename": "customized cake 3.jpeg",
+      "sizeBytes": 259631
+    },
+    {
+      "path": "og cake pics/customized cake 4.jpg",
+      "folder": "og cake pics",
+      "filename": "customized cake 4.jpg",
+      "sizeBytes": 1383400
+    },
+    {
+      "path": "og cake pics/customized cake 5.jpeg",
+      "folder": "og cake pics",
+      "filename": "customized cake 5.jpeg",
+      "sizeBytes": 325418
+    },
+    {
+      "path": "og cake pics/customized cake 6.jpeg",
+      "folder": "og cake pics",
+      "filename": "customized cake 6.jpeg",
+      "sizeBytes": 191843
+    },
+    {
+      "path": "og cake pics/customized cake 7.jpeg",
+      "folder": "og cake pics",
+      "filename": "customized cake 7.jpeg",
+      "sizeBytes": 135077
+    },
+    {
+      "path": "og cake pics/date & walnut with starwberry.jpeg",
+      "folder": "og cake pics",
+      "filename": "date & walnut with starwberry.jpeg",
+      "sizeBytes": 410716
+    },
+    {
+      "path": "og cake pics/date and walnut.jpeg",
+      "folder": "og cake pics",
+      "filename": "date and walnut.jpeg",
+      "sizeBytes": 95929
+    },
+    {
+      "path": "og cake pics/demon slayer cake.jpeg",
+      "folder": "og cake pics",
+      "filename": "demon slayer cake.jpeg",
+      "sizeBytes": 186220
+    },
+    {
+      "path": "og cake pics/health bake 1.jpeg",
+      "folder": "og cake pics",
+      "filename": "health bake 1.jpeg",
+      "sizeBytes": 103627
+    },
+    {
+      "path": "og cake pics/health bake 2.jpeg",
+      "folder": "og cake pics",
+      "filename": "health bake 2.jpeg",
+      "sizeBytes": 115038
+    },
+    {
+      "path": "og cake pics/health bake 3.jpeg",
+      "folder": "og cake pics",
+      "filename": "health bake 3.jpeg",
+      "sizeBytes": 112542
+    },
+    {
+      "path": "og cake pics/IMG20220213085520.jpg",
+      "folder": "og cake pics",
+      "filename": "IMG20220213085520.jpg",
+      "sizeBytes": 2952402
+    },
+    {
+      "path": "og cake pics/latifa_portrait.png",
+      "folder": "og cake pics",
+      "filename": "latifa_portrait.png",
+      "sizeBytes": 183016
+    },
+    {
+      "path": "og cake pics/ocean cake 1.jpg",
+      "folder": "og cake pics",
+      "filename": "ocean cake 1.jpg",
+      "sizeBytes": 3255079
+    },
+    {
+      "path": "og cake pics/pack1.jpeg",
+      "folder": "og cake pics",
+      "filename": "pack1.jpeg",
+      "sizeBytes": 226095
+    },
+    {
+      "path": "og cake pics/pistachio cheesecake.jpg",
+      "folder": "og cake pics",
+      "filename": "pistachio cheesecake.jpg",
+      "sizeBytes": 1807480
+    },
+    {
+      "path": "og cake pics/pro cake photo.jpeg",
+      "folder": "og cake pics",
+      "filename": "pro cake photo.jpeg",
+      "sizeBytes": 360525
+    },
+    {
+      "path": "og cake pics/red valvet cake creamcheese.jpg",
+      "folder": "og cake pics",
+      "filename": "red valvet cake creamcheese.jpg",
+      "sizeBytes": 2237799
+    },
+    {
+      "path": "og cake pics/red valvet cake with buttercream.jpeg",
+      "folder": "og cake pics",
+      "filename": "red valvet cake with buttercream.jpeg",
+      "sizeBytes": 128667
+    },
+    {
+      "path": "og cake pics/sea cupcakes.jpg",
+      "folder": "og cake pics",
+      "filename": "sea cupcakes.jpg",
+      "sizeBytes": 2620219
+    },
+    {
+      "path": "og cake pics/Strawberry whipped cream cake.jpeg",
+      "folder": "og cake pics",
+      "filename": "Strawberry whipped cream cake.jpeg",
+      "sizeBytes": 111938
+    },
+    {
+      "path": "og cake pics/super seed health cake.jpeg",
+      "folder": "og cake pics",
+      "filename": "super seed health cake.jpeg",
+      "sizeBytes": 77361
+    },
+    {
+      "path": "og cake pics/the bake shop newspaper.jpeg",
+      "folder": "og cake pics",
+      "filename": "the bake shop newspaper.jpeg",
+      "sizeBytes": 331322
+    },
+    {
+      "path": "og cake pics/Vanilla cake with chocolate Bc..jpeg",
+      "folder": "og cake pics",
+      "filename": "Vanilla cake with chocolate Bc..jpeg",
+      "sizeBytes": 102189
+    },
+    {
+      "path": "og cake pics/wheat chocolate ganache cake.jpeg",
+      "folder": "og cake pics",
+      "filename": "wheat chocolate ganache cake.jpeg",
+      "sizeBytes": 274101
+    },
+    {
+      "path": "og cake pics/wheat jagery cake with ganache.jpeg",
+      "folder": "og cake pics",
+      "filename": "wheat jagery cake with ganache.jpeg",
+      "sizeBytes": 263831
+    }
+  ]
+}

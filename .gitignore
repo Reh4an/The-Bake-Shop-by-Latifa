@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Environment variables & secrets (keep .env.example tracked!)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Firebase service account keys & credentials
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*-adminsdk-*.json
+credentials.json
+
+# Firebase local CLI & emulator artifacts
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+emulator-data/
+
+# Vercel local artifacts
+.vercel/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Legacy scratch files (never accidentally commit secrets/scripts)
+extract.js
+old_script.txt
+*.py

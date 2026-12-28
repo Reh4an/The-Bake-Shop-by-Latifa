@@ -1,0 +1,88 @@
+{
+  "cleanUrls": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/owner/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        { "type": "host", "value": "owner.thebakeshopgoa.in" }
+      ],
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        { "type": "host", "value": "owner.thebakeshopgoa.in" }
+      ],
+      "destination": "/owner/login.html"
+    },
+    {
+      "source": "/login",
+      "has": [
+        { "type": "host", "value": "owner.thebakeshopgoa.in" }
+      ],
+      "destination": "/owner/login.html"
+    },
+    {
+      "source": "/dashboard",
+      "has": [
+        { "type": "host", "value": "owner.thebakeshopgoa.in" }
+      ],
+      "destination": "/owner/dashboard.html"
+    },
+    {
+      "source": "/css/:path*",
+      "has": [
+        { "type": "host", "value": "owner.thebakeshopgoa.in" }
+      ],
+      "destination": "/owner/css/:path*"
+    },
+    {
+      "source": "/js/:path*",
+      "has": [
+        { "type": "host", "value": "owner.thebakeshopgoa.in" }
+      ],
+      "destination": "/owner/js/:path*"
+    },
+    {
+      "source": "/:page(login|dashboard|products|categories|orders|customers|enquiries|classes|promotions|reviews|gallery|media|content|analytics|settings).html",
+      "has": [
+        { "type": "host", "value": "owner.thebakeshopgoa.in" }
+      ],
+      "destination": "/owner/:page.html"
+    },
+    {
+      "source": "/:page(products|categories|orders|customers|enquiries|classes|promotions|reviews|gallery|media|content|analytics|settings)",
+      "has": [
+        { "type": "host", "value": "owner.thebakeshopgoa.in" }
+      ],
+      "destination": "/owner/:page.html"
+    }
+  ]
+}

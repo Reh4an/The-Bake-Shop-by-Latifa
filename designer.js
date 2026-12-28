@@ -663,13 +663,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Form Submit
+    // Form Submit (saves enquiry via /api/create-enquiry before opening WhatsApp)
     const finalForm = document.getElementById('finalForm');
     if (finalForm) {
-        finalForm.addEventListener('submit', (e) => {
+        finalForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             designerState.notes = document.getElementById('finalNotes').value;
-            designerState.name = document.getElementById('finalName').value;
+            designerState.name = document.getElementById('finalName').value.trim();
+            designerState.phone = document.getElementById('finalPhone') ? document.getElementById('finalPhone').value.trim() : '';
             designerState.message = document.getElementById('cakeMessage') ? document.getElementById('cakeMessage').value : '';
             
             const isDelivery = document.getElementById('deliveryToggle') && document.getElementById('deliveryToggle').checked;
@@ -680,25 +681,128 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const btn = finalForm.querySelector('.btn-luxury-submit');
             const btnText = btn.querySelector('.btn-text');
-            btnText.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Reserving...';
-            
-            setTimeout(() => {
+            const originalBtnText = btnText.innerHTML;
+            const originalBg = btn.style.background;
+            const originalBorder = btn.style.borderColor;
+            const originalShadow = btn.style.boxShadow;
+
+            let errEl = document.getElementById('enquiryErrorNotice');
+            if (!errEl) {
+                errEl = document.createElement('div');
+                errEl.id = 'enquiryErrorNotice';
+                errEl.setAttribute('role', 'alert');
+                errEl.style.cssText = 'display:none; margin-top:1rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(220,38,38,0.1); border:1px solid rgba(220,38,38,0.35); color:#b91c1c; font-size:0.88rem;';
+                finalForm.appendChild(errEl);
+            }
+            errEl.style.display = 'none';
+            errEl.textContent = '';
+
+            if (designerState.name.length < 2) {
+                errEl.textContent = 'Please enter your full name.';
+                errEl.style.display = 'block';
+                document.getElementById('finalName')?.focus();
+                return;
+            }
+            const phoneDigits = designerState.phone.replace(/\D/g, '');
+            if (phoneDigits.length < 10) {
+                errEl.textContent = 'Please enter a valid 10-digit contact phone number so we can reach you and let you track your order.';
+                errEl.style.display = 'block';
+                document.getElementById('finalPhone')?.focus();
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Saving Enquiry...';
+
+            const toArr = (v) => Array.isArray(v) ? v : (v ? [String(v)] : []);
+            const hasRefPhotos = Array.isArray(designerState.inspirationImages) && designerState.inspirationImages.length > 0;
+            const refNames = hasRefPhotos
+                ? designerState.inspirationImages.map(f => (f && f.name) ? f.name : String(f)).slice(0, 5)
+                : [];
+
+            try {
+                const res = await fetch('/api/create-enquiry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customerName: designerState.name,
+                        phone: designerState.phone,
+                        occasion: designerState.occasion || 'Not specified',
+                        type: toArr(designerState.type),
+                        theme: toArr(designerState.theme),
+                        colors: toArr(designerState.colors),
+                        flavors: toArr(designerState.flavors),
+                        frosting: toArr(designerState.frosting),
+                        size: designerState.size || '',
+                        budget: designerState.budget,
+                        fulfillmentMethod: designerState.fulfillmentMethod,
+                        fulfillDate: designerState.fulfillDate,
+                        fulfillTime: designerState.fulfillTime,
+                        deliveryAddress: designerState.deliveryAddress,
+                        message: designerState.message,
+                        notes: designerState.notes,
+                        hasReferencePhoto: hasRefPhotos,
+                        referencePhotoNames: refNames
+                    })
+                });
+
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch {
+                    data = null;
+                }
+
+                if (!res.ok || !data || data.ok !== true) {
+                    errEl.textContent = data?.error?.message || 'Unable to save your enquiry right now. Please check your details and retry.';
+                    errEl.style.display = 'block';
+                    btn.disabled = false;
+                    btnText.innerHTML = originalBtnText;
+                    return;
+                }
+
                 btnText.innerHTML = '<i class="ph ph-check-circle"></i> Redirecting to WhatsApp...';
                 btn.style.background = 'linear-gradient(135deg, #1f4024 0%, #2e7d32 100%)';
                 btn.style.borderColor = '#2e7d32';
                 btn.style.boxShadow = '0 0 25px rgba(46, 125, 50, 0.4)';
-                
-                // Add success GSAP pulse
+
                 if (typeof gsap !== 'undefined') {
                     gsap.to(btn, { scale: 1.05, duration: 0.2, yoyo: true, repeat: 1 });
                 }
 
-                // Construct WhatsApp message
+                // Show saved enquiry reference + direct Track Order link
+                let successEl = document.getElementById('enquirySuccessNotice');
+                if (!successEl) {
+                    successEl = document.createElement('div');
+                    successEl.id = 'enquirySuccessNotice';
+                    successEl.style.cssText = 'margin-top:1.25rem; padding:1rem 1.2rem; border-radius:10px; background:rgba(212,175,55,0.12); border:1px solid rgba(212,175,55,0.45); color:var(--text-main); font-size:0.92rem; text-align:center;';
+                    finalForm.appendChild(successEl);
+                }
+                const trackUrl = `track-order.html?order=${encodeURIComponent(data.enquiryNumber)}`;
+                successEl.textContent = '';
+                const strongRef = document.createElement('strong');
+                strongRef.textContent = data.enquiryNumber;
+                const line1 = document.createElement('div');
+                line1.appendChild(document.createTextNode('Enquiry saved! Reference: '));
+                line1.appendChild(strongRef);
+                const line2 = document.createElement('div');
+                line2.style.marginTop = '0.5rem';
+                const trackLink = document.createElement('a');
+                trackLink.href = trackUrl;
+                trackLink.textContent = 'Track your custom cake status →';
+                trackLink.style.cssText = 'color:var(--accent-gold); font-weight:600; text-decoration:underline;';
+                line2.appendChild(trackLink);
+                successEl.appendChild(line1);
+                successEl.appendChild(line2);
+
+                // Construct WhatsApp message (preserving existing format + separate Name/Phone + Enquiry Ref)
                 let msg = `Hello The Bake Shop! I would like to reserve a custom cake.\n\n`;
-                msg += `*Name/Contact:* ${designerState.name}\n`;
+                msg += `*Enquiry Ref:* ${data.enquiryNumber}\n`;
+                msg += `*Name:* ${designerState.name}\n`;
+                msg += `*Phone:* ${designerState.phone}\n`;
                 msg += `*Occasion:* ${designerState.occasion || 'Not specified'}\n`;
-                if (designerState.type && designerState.type.length) msg += `*Type:* ${designerState.type.join(', ')}\n`;
-                if (designerState.theme && designerState.theme.length) msg += `*Theme:* ${designerState.theme.join(', ')}\n`;
+                if (toArr(designerState.type).length) msg += `*Type:* ${toArr(designerState.type).join(', ')}\n`;
+                if (toArr(designerState.theme).length) msg += `*Theme:* ${toArr(designerState.theme).join(', ')}\n`;
                 if (designerState.colors.length) msg += `*Colors:* ${designerState.colors.join(', ')}\n`;
                 if (designerState.flavors.length) msg += `*Flavors:* ${designerState.flavors.join(', ')}\n`;
                 if (designerState.frosting.length) msg += `*Frosting:* ${designerState.frosting.join(', ')}\n`;
@@ -714,14 +818,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (designerState.message) msg += `*Message on Cake:* ${designerState.message}\n`;
                 if (designerState.notes) msg += `*Notes/Allergies:* ${designerState.notes}\n`;
-                
-                if (designerState.inspirationImages && designerState.inspirationImages.length > 0) {
+
+                if (hasRefPhotos) {
                     msg += `\n*[IMPORTANT: I have an inspiration photo! I will attach it to this chat now.]*\n`;
                 }
-                
-                // Open WhatsApp
-                window.open(`https://wa.me/919689327789?text=${encodeURIComponent(msg)}`, '_blank');
-            }, 1500);
+
+                window.open(`https://wa.me/919689327789?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btnText.innerHTML = originalBtnText;
+                    btn.style.background = originalBg;
+                    btn.style.borderColor = originalBorder;
+                    btn.style.boxShadow = originalShadow;
+                }, 4000);
+            } catch {
+                errEl.textContent = 'Network error: could not reach our server to save your enquiry. Please try again.';
+                errEl.style.display = 'block';
+                btn.disabled = false;
+                btnText.innerHTML = originalBtnText;
+            }
         });
     }
 

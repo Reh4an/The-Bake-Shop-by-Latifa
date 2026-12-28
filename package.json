@@ -1,0 +1,20 @@
+{
+  "name": "the-bake-shop-by-latifa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Bake Shop by Latifa — Public website, Vercel serverless APIs, and private Firebase owner dashboard.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "seed:dry-run": "node firebase/seed-products.mjs --dry-run",
+    "seed:apply": "node firebase/seed-products.mjs --apply",
+    "admins:dry-run": "node firebase/provision-admins.mjs --dry-run",
+    "admins:apply": "node firebase/provision-admins.mjs --apply",
+    "test:phase2": "node firebase/verify-phase2.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

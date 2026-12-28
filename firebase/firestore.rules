@@ -1,0 +1,843 @@
+rules_version = '2';
+
+// =============================================================================
+// Assumed Data Model — The Bake Shop by Latifa (Cloud Firestore, Standard)
+// =============================================================================
+//
+// Access Architecture:
+// - NO public user accounts / NO public registration.
+// - Staff authorization is derived SOLELY from /admins/{request.auth.uid}
+//   (never email-only matching, never client-supplied role fields).
+// - All public writes (orders, customers, customCakeEnquiries,
+//   classRegistrations, _rateLimits) occur server-side via Firebase Admin SDK
+//   in Vercel API endpoints (/api/create-order, /api/create-enquiry,
+//   /api/register-class), which bypass Firestore Security Rules.
+//
+// Collections:
+//
+// 1. /admins/{uid}
+//    Document ID: Firebase Auth UID (must equal `uid` field)
+//    Fields (strict allowlist; NO password field permitted):
+//      - uid: string (required, immutable, == doc ID, 1..128 chars)
+//      - email: string (required, valid email, <= 254 chars)
+//      - role: string (required, 'owner' | 'administrator')
+//      - displayName: string (required, 1..100 chars)
+//      - isActive: bool (required)
+//      - createdAt: timestamp (required, immutable)
+//      - updatedAt: timestamp (required)
+//      - lastLoginAt: timestamp (optional, nullable)
+//
+// 2. /products/{productId}
+//    Fields:
+//      - name: string (required, 1..120), categoryId: string (required, 1..100)
+//      - price: number (required, 0..1000000)
+//      - isPublished: bool (required), isAvailable: bool (required)
+//      - legacyId, slug, categoryName, subcategory, description,
+//        shortDescription, basePrice, compareAtPrice, weight, servingSize,
+//        unit, moq, minOrderQty, moqGroup, packSize, image, imageUrl,
+//        imagePath, images (list <= 10), hasOptions, options (list <= 30),
+//        customDecorNote, tags/dietary/allergens/flavors/variants (lists <= 20),
+//        isFeatured, isBestSeller, isCustomisable, sortOrder,
+//        createdAt (immutable), updatedAt, updatedBy
+//
+// 3. /categories/{categoryId}
+//    Fields:
+//      - name: string (required, 1..100), isActive: bool (required)
+//      - slug, description, image, imageUrl, icon, sortOrder, isFeatured,
+//        parentId, defaultMoq, createdAt (immutable), updatedAt, updatedBy
+//
+// 4. /orders/{orderId} (PII — admin read only; server-side create only)
+//    Immutable on update: orderNumber, items, subtotal, total, customerId,
+//      createdAt.
+//    Mutable by active admin: status, paymentStatus, internalNotes, adminNotes,
+//      notes, deliveryDate, pickupDate, deliveryTime, pickupTime,
+//      fulfillmentSlot, cancellationReason, amountPaid, balanceDue, discount,
+//      deliveryFee, updatedAt, updatedBy.
+//
+// 5. /customers/{customerId} (PII — admin read only; server-side create only)
+//    Immutable on update: totalOrders, totalSpent, createdAt.
+//    Mutable by active admin: name, phone, email, address, area, city, pincode,
+//      notes, internalNotes, tags, updatedAt, updatedBy.
+//
+// 6. /customCakeEnquiries/{enquiryId} (PII — admin read only; server create)
+//    Immutable on update: enquiryNumber, createdAt.
+//    Mutable by active admin: status, quotedPrice, internalNotes, adminNotes,
+//      responseNotes, followUpDate, eventDate, servings, theme, flavor,
+//      updatedAt, updatedBy.
+//
+// 7. /bakingClasses/{classId}
+//    Fields:
+//      - title: string (required, 1..140), isActive: bool (required)
+//      - price: number (required, 0..1000000)
+//      - capacity: int (required, 0..500)
+//      - availableSeats: int (required, 0..capacity)
+//      - slug, description, shortDescription, date, endDate, time, duration,
+//        location, instructor, level, category, status, imageUrl, syllabus
+//        (list <= 30), includes (list <= 30), materials (list <= 30),
+//        isFeatured, sortOrder, createdAt (immutable), updatedAt, updatedBy
+//
+// 8. /classRegistrations/{regId} (PII — admin read only; server create only)
+//    Immutable on update: registrationNumber, classId, seats, createdAt.
+//    Mutable by active admin: paymentStatus, registrationStatus,
+//      internalNotes, adminNotes, notes, updatedAt, updatedBy.
+//
+// 9. /promotions/{promoId}
+//    Fields:
+//      - title: string (required, 1..120), isActive: bool (required)
+//      - code, description, discountType, discountValue (<= 100 if percentage),
+//        minOrderAmount, maxDiscountAmount, applicableCategoryIds (<= 30),
+//        applicableProductIds (<= 50), bannerUrl, imageUrl, startDate, endDate,
+//        usageLimit, usageCount, sortOrder, createdAt (immutable), updatedAt,
+//        updatedBy
+//
+// 10. /reviews/{reviewId}
+//     Fields:
+//       - rating: number (required, 1..5), isPublished: bool (required)
+//       - authorName / customerName (at least one required, 1..100)
+//       - comment, text, productId, source, avatarUrl, reviewDate,
+//         isVerified, isFeatured, sortOrder, createdAt (immutable), updatedAt,
+//         updatedBy
+//
+// 11. /gallery/{itemId}
+//     Fields:
+//       - imageUrl: string (required, valid https/http/assets URL, <= 500)
+//       - isPublished: bool (required)
+//       - title, caption, thumbnailUrl, altText, category, tags (<= 20),
+//         isFeatured, sortOrder, createdAt (immutable), updatedAt, updatedBy
+//
+// 12. /siteSettings/{docId}
+//     Public readable docIds: businessDetails, contactDetails, socialLinks,
+//       businessHours, homepageContent, announcementBar, orderingSettings,
+//       themeSettings.
+//     Owner-only write docIds: businessDetails, contactDetails, orderingSettings.
+//     Active-admin write docIds: socialLinks, businessHours, homepageContent,
+//       announcementBar, themeSettings.
+//     Deletes disallowed.
+//
+// 13. /auditLogs/{logId} (append-only; owner read only)
+//     Fields: actorUid (== request.auth.uid), actorEmail, actorRole
+//       (== adminData().role), action, entityType, entityId, summary,
+//       details (map <= 25), metadata (map <= 25), changes (map <= 25),
+//       timestamp (== request.time).
+//     Updates and deletes disallowed.
+//
+// 14. /_rateLimits/{key}
+//     Internal server-side rate-limiter state. All client access denied.
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Core Auth & RBAC Helpers (Single Source of Truth: /admins/{uid})
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function adminData() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+
+    function isAdminDocActive(p) {
+      return exists(p) && checkAdminActive(get(p).data);
+    }
+
+    function checkAdminActive(a) {
+      return a.isActive == true && a.role in ['owner', 'administrator'];
+    }
+
+    function isAdminDocOwner(p) {
+      return exists(p) && checkAdminOwner(get(p).data);
+    }
+
+    function checkAdminOwner(a) {
+      return a.isActive == true && a.role == 'owner';
+    }
+
+    function isActiveAdmin() {
+      return isSignedIn() &&
+        isAdminDocActive(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOwner() {
+      return isSignedIn() &&
+        isAdminDocOwner(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // =========================================================================
+    // Generic Schema & Validation Helpers (Low-Expression-Count Design)
+    // =========================================================================
+    // Passing `d.get(field, null)` to these helpers evaluates a single map
+    // lookup per field (instead of `in` + 4x `data[field]`) and short-circuits
+    // immediately when a field is omitted or null — keeping even full 39-field
+    // product payloads well below Firestore's 1,000-expression evaluation limit.
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function optStr(v, maxLen) {
+      return v == null || (v is string && v.size() <= maxLen);
+    }
+
+    function optStrMin(v, minLen, maxLen) {
+      return v == null || (v is string && v.size() >= minLen && v.size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function optEmail(v) {
+      return v == null || v == "" || isValidEmail(v);
+    }
+
+    // Allows https://, http://, or local /assets/... paths (blocks ../ and trailing ..).
+    // Valid filenames containing consecutive dots like `Bc..jpeg` remain allowed.
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (
+          url.matches("^https?://.*") ||
+          (
+            url.matches("^/?assets/[^\\\\<>\"']+$") &&
+            !url.matches(".*\\.\\.(/|$).*")
+          )
+        );
+    }
+
+    function optUrl(v) {
+      return v == null || v == "" || (
+        v is string &&
+        v.size() <= 500 &&
+        (
+          v.matches("^https?://.*") ||
+          (
+            v.matches("^/?assets/[^\\\\<>\"']+$") &&
+            !v.matches(".*\\.\\.(/|$).*")
+          )
+        )
+      );
+    }
+
+    function isValidNumberRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function optNum(v, minVal, maxVal) {
+      return v == null || (v is number && v >= minVal && v <= maxVal);
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function optInt(v, minVal, maxVal) {
+      return v == null || (v is int && v >= minVal && v <= maxVal);
+    }
+
+    function optBool(v) {
+      return v == null || v is bool;
+    }
+
+    function optTs(v) {
+      return v == null || v is timestamp;
+    }
+
+    function optDate(v) {
+      return v == null || v is timestamp || (v is string && v.size() <= 40);
+    }
+
+    function optList(v, maxSize) {
+      return v == null || (v is list && v.size() <= maxSize);
+    }
+
+    function optMap(v, maxSize) {
+      return v == null || (v is map && v.size() <= maxSize);
+    }
+
+    function optIn(v, allowed) {
+      return v == null || v in allowed;
+    }
+
+    // =========================================================================
+    // Domain Validators (Used in BOTH create and update where applicable)
+    // =========================================================================
+
+    // 1. /admins/{uid}
+    function isValidAdminFields(uid, d) {
+      let keys = d.keys();
+      return keys.hasOnly([
+          'uid', 'email', 'role', 'displayName', 'isActive',
+          'createdAt', 'updatedAt', 'lastLoginAt'
+        ]) &&
+        keys.hasAll([
+          'uid', 'email', 'role', 'displayName', 'isActive',
+          'createdAt', 'updatedAt'
+        ]) &&
+        d.uid is string && d.uid == uid &&
+        d.uid.size() >= 1 && d.uid.size() <= 128 &&
+        isValidEmail(d.email) &&
+        d.role in ['owner', 'administrator'] &&
+        isValidString(d.displayName, 1, 100) &&
+        d.isActive is bool &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp &&
+        optTs(d.get('lastLoginAt', null));
+    }
+
+    // 2. /products/{productId}
+    function isValidProduct(d) {
+      let keys = d.keys();
+      return keys.hasOnly([
+          'legacyId', 'name', 'slug', 'categoryId', 'categoryName', 'subcategory',
+          'description', 'shortDescription', 'price', 'basePrice', 'compareAtPrice',
+          'weight', 'servingSize', 'unit', 'moq', 'minOrderQty', 'moqGroup',
+          'packSize', 'image', 'imageUrl', 'imagePath', 'images', 'hasOptions',
+          'options', 'customDecorNote', 'tags', 'dietary', 'allergens',
+          'flavors', 'variants', 'isFeatured', 'isAvailable', 'isPublished',
+          'isBestSeller', 'isCustomisable', 'sortOrder',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ]) &&
+        keys.hasAll(['name', 'categoryId', 'price', 'isPublished', 'isAvailable']) &&
+        isValidString(d.name, 1, 120) &&
+        isValidString(d.categoryId, 1, 100) &&
+        isValidNumberRange(d.price, 0, 1000000) &&
+        d.isAvailable is bool &&
+        d.isPublished is bool &&
+        optInt(d.get('legacyId', null), 0, 1000000) &&
+        optStr(d.get('slug', null), 140) &&
+        optStr(d.get('categoryName', null), 100) &&
+        optStr(d.get('subcategory', null), 100) &&
+        optStr(d.get('description', null), 2000) &&
+        optStr(d.get('shortDescription', null), 400) &&
+        optNum(d.get('basePrice', null), 0, 1000000) &&
+        optNum(d.get('compareAtPrice', null), 0, 1000000) &&
+        optStr(d.get('weight', null), 80) &&
+        optStr(d.get('servingSize', null), 80) &&
+        optStr(d.get('unit', null), 40) &&
+        optInt(d.get('moq', null), 1, 1000) &&
+        optInt(d.get('minOrderQty', null), 1, 1000) &&
+        optStr(d.get('moqGroup', null), 80) &&
+        optStr(d.get('packSize', null), 80) &&
+        optUrl(d.get('image', null)) &&
+        optUrl(d.get('imageUrl', null)) &&
+        optStr(d.get('imagePath', null), 500) &&
+        optList(d.get('images', null), 10) &&
+        optBool(d.get('hasOptions', null)) &&
+        optList(d.get('options', null), 30) &&
+        optBool(d.get('customDecorNote', null)) &&
+        optList(d.get('tags', null), 20) &&
+        optList(d.get('dietary', null), 20) &&
+        optList(d.get('allergens', null), 20) &&
+        optList(d.get('flavors', null), 20) &&
+        optList(d.get('variants', null), 20) &&
+        optBool(d.get('isFeatured', null)) &&
+        optBool(d.get('isBestSeller', null)) &&
+        optBool(d.get('isCustomisable', null)) &&
+        optNum(d.get('sortOrder', null), 0, 100000) &&
+        optTs(d.get('createdAt', null)) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 3. /categories/{categoryId}
+    function isValidCategory(d) {
+      let keys = d.keys();
+      return keys.hasOnly([
+          'name', 'slug', 'description', 'image', 'imageUrl', 'icon', 'sortOrder',
+          'isActive', 'isFeatured', 'parentId', 'defaultMoq',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ]) &&
+        keys.hasAll(['name', 'isActive']) &&
+        isValidString(d.name, 1, 100) &&
+        d.isActive is bool &&
+        optStr(d.get('slug', null), 120) &&
+        optStr(d.get('description', null), 600) &&
+        optUrl(d.get('image', null)) &&
+        optUrl(d.get('imageUrl', null)) &&
+        optStr(d.get('icon', null), 60) &&
+        optNum(d.get('sortOrder', null), 0, 100000) &&
+        optBool(d.get('isFeatured', null)) &&
+        optStr(d.get('parentId', null), 100) &&
+        optInt(d.get('defaultMoq', null), 1, 1000) &&
+        optTs(d.get('createdAt', null)) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 4. /orders/{orderId} (update only; server-side Admin SDK creates orders)
+    function isValidOrderUpdate() {
+      let d = request.resource.data;
+      let affected = d.diff(resource.data).affectedKeys();
+      return affected.hasOnly([
+          'status', 'paymentStatus', 'internalNotes', 'adminNotes', 'notes',
+          'deliveryDate', 'pickupDate', 'deliveryTime', 'pickupTime',
+          'fulfillmentSlot', 'cancellationReason', 'amountPaid', 'balanceDue',
+          'discount', 'deliveryFee', 'updatedAt', 'updatedBy'
+        ]) &&
+        !affected.hasAny([
+          'orderNumber', 'items', 'subtotal', 'total', 'customerId', 'createdAt'
+        ]) &&
+        d.get('status', 'pending') in [
+          'pending', 'confirmed', 'preparing', 'baking', 'ready',
+          'out_for_delivery', 'delivered', 'completed', 'cancelled'
+        ] &&
+        d.get('paymentStatus', 'pending') in [
+          'pending', 'partial', 'paid', 'refunded', 'failed'
+        ] &&
+        optStr(d.get('internalNotes', null), 2000) &&
+        optStr(d.get('adminNotes', null), 2000) &&
+        optStr(d.get('notes', null), 2000) &&
+        optDate(d.get('deliveryDate', null)) &&
+        optDate(d.get('pickupDate', null)) &&
+        optStr(d.get('deliveryTime', null), 80) &&
+        optStr(d.get('pickupTime', null), 80) &&
+        optStr(d.get('fulfillmentSlot', null), 80) &&
+        optStr(d.get('cancellationReason', null), 500) &&
+        optNum(d.get('amountPaid', null), 0, 1000000) &&
+        optNum(d.get('balanceDue', null), 0, 1000000) &&
+        optNum(d.get('discount', null), 0, 1000000) &&
+        optNum(d.get('deliveryFee', null), 0, 100000) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 5. /customers/{customerId} (update only; server-side Admin SDK creates)
+    function isValidCustomerUpdate() {
+      let d = request.resource.data;
+      let affected = d.diff(resource.data).affectedKeys();
+      return affected.hasOnly([
+          'name', 'phone', 'email', 'address', 'area', 'city', 'pincode',
+          'notes', 'internalNotes', 'tags', 'updatedAt', 'updatedBy'
+        ]) &&
+        !affected.hasAny(['totalOrders', 'totalSpent', 'createdAt']) &&
+        optStrMin(d.get('name', null), 1, 120) &&
+        optStr(d.get('phone', null), 30) &&
+        optEmail(d.get('email', null)) &&
+        optStr(d.get('address', null), 500) &&
+        optStr(d.get('area', null), 100) &&
+        optStr(d.get('city', null), 100) &&
+        optStr(d.get('pincode', null), 20) &&
+        optStr(d.get('notes', null), 2000) &&
+        optStr(d.get('internalNotes', null), 2000) &&
+        optList(d.get('tags', null), 20) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 6. /customCakeEnquiries/{enquiryId} (update only; server-side create)
+    function isValidEnquiryUpdate() {
+      let d = request.resource.data;
+      let affected = d.diff(resource.data).affectedKeys();
+      return affected.hasOnly([
+          'status', 'quotedPrice', 'internalNotes', 'adminNotes',
+          'responseNotes', 'followUpDate', 'eventDate', 'servings',
+          'theme', 'flavor', 'updatedAt', 'updatedBy'
+        ]) &&
+        !affected.hasAny(['enquiryNumber', 'createdAt']) &&
+        d.get('status', 'new') in [
+          'new', 'pending', 'reviewed', 'quoted', 'accepted', 'confirmed',
+          'in_progress', 'completed', 'declined', 'rejected', 'cancelled',
+          'archived'
+        ] &&
+        optNum(d.get('quotedPrice', null), 0, 1000000) &&
+        optStr(d.get('internalNotes', null), 2000) &&
+        optStr(d.get('adminNotes', null), 2000) &&
+        optStr(d.get('responseNotes', null), 2000) &&
+        optDate(d.get('followUpDate', null)) &&
+        optDate(d.get('eventDate', null)) &&
+        optStr(d.get('servings', null), 60) &&
+        optStr(d.get('theme', null), 150) &&
+        optStr(d.get('flavor', null), 150) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 7. /bakingClasses/{classId}
+    function isValidBakingClass(d) {
+      let keys = d.keys();
+      return keys.hasOnly([
+          'title', 'slug', 'description', 'shortDescription',
+          'date', 'endDate', 'time', 'duration', 'location', 'instructor',
+          'level', 'category', 'price', 'capacity', 'availableSeats',
+          'status', 'isActive', 'isFeatured', 'imageUrl',
+          'syllabus', 'includes', 'materials', 'sortOrder',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ]) &&
+        keys.hasAll(['title', 'price', 'capacity', 'availableSeats', 'isActive']) &&
+        isValidString(d.title, 1, 140) &&
+        isValidNumberRange(d.price, 0, 1000000) &&
+        isValidIntRange(d.capacity, 0, 500) &&
+        isValidIntRange(d.availableSeats, 0, d.capacity) &&
+        d.isActive is bool &&
+        optStr(d.get('slug', null), 160) &&
+        optStr(d.get('description', null), 3000) &&
+        optStr(d.get('shortDescription', null), 400) &&
+        optDate(d.get('date', null)) &&
+        optDate(d.get('endDate', null)) &&
+        optStr(d.get('time', null), 80) &&
+        optStr(d.get('duration', null), 80) &&
+        optStr(d.get('location', null), 200) &&
+        optStr(d.get('instructor', null), 100) &&
+        optStr(d.get('level', null), 60) &&
+        optStr(d.get('category', null), 80) &&
+        optIn(d.get('status', null), ['draft', 'published', 'full', 'completed', 'cancelled', 'archived']) &&
+        optBool(d.get('isFeatured', null)) &&
+        optUrl(d.get('imageUrl', null)) &&
+        optList(d.get('syllabus', null), 30) &&
+        optList(d.get('includes', null), 30) &&
+        optList(d.get('materials', null), 30) &&
+        optNum(d.get('sortOrder', null), 0, 100000) &&
+        optTs(d.get('createdAt', null)) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 8. /classRegistrations/{regId} (update only; server-side create only)
+    function isValidClassRegistrationUpdate() {
+      let d = request.resource.data;
+      let affected = d.diff(resource.data).affectedKeys();
+      return affected.hasOnly([
+          'paymentStatus', 'registrationStatus', 'internalNotes',
+          'adminNotes', 'notes', 'updatedAt', 'updatedBy'
+        ]) &&
+        !affected.hasAny(['registrationNumber', 'classId', 'seats', 'createdAt']) &&
+        d.get('paymentStatus', 'pending') in ['pending', 'partial', 'paid', 'refunded', 'failed'] &&
+        d.get('registrationStatus', 'pending') in [
+          'pending', 'confirmed', 'waitlisted', 'attended', 'no_show', 'cancelled'
+        ] &&
+        optStr(d.get('internalNotes', null), 2000) &&
+        optStr(d.get('adminNotes', null), 2000) &&
+        optStr(d.get('notes', null), 2000) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 9. /promotions/{promoId}
+    function isValidPromotion(d) {
+      let keys = d.keys();
+      return keys.hasOnly([
+          'title', 'code', 'description', 'discountType', 'discountValue',
+          'minOrderAmount', 'maxDiscountAmount', 'applicableCategoryIds',
+          'applicableProductIds', 'bannerUrl', 'imageUrl', 'startDate',
+          'endDate', 'usageLimit', 'usageCount', 'isActive', 'sortOrder',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ]) &&
+        keys.hasAll(['title', 'isActive']) &&
+        isValidString(d.title, 1, 120) &&
+        d.isActive is bool &&
+        optStr(d.get('code', null), 40) &&
+        optStr(d.get('description', null), 1000) &&
+        optIn(d.get('discountType', null), ['percentage', 'fixed', 'bundle', 'free_delivery', 'other']) &&
+        optNum(d.get('discountValue', null), 0, 1000000) &&
+        (
+          d.get('discountType', null) != 'percentage' ||
+          d.get('discountValue', null) == null ||
+          d.get('discountValue', 0) <= 100
+        ) &&
+        optNum(d.get('minOrderAmount', null), 0, 1000000) &&
+        optNum(d.get('maxDiscountAmount', null), 0, 1000000) &&
+        optList(d.get('applicableCategoryIds', null), 30) &&
+        optList(d.get('applicableProductIds', null), 50) &&
+        optUrl(d.get('bannerUrl', null)) &&
+        optUrl(d.get('imageUrl', null)) &&
+        optDate(d.get('startDate', null)) &&
+        optDate(d.get('endDate', null)) &&
+        optInt(d.get('usageLimit', null), 0, 1000000) &&
+        optInt(d.get('usageCount', null), 0, 1000000) &&
+        optNum(d.get('sortOrder', null), 0, 100000) &&
+        optTs(d.get('createdAt', null)) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 10. /reviews/{reviewId}
+    function isValidReview(d) {
+      let keys = d.keys();
+      return keys.hasOnly([
+          'authorName', 'customerName', 'rating', 'comment', 'text',
+          'productId', 'source', 'avatarUrl', 'reviewDate',
+          'isVerified', 'isFeatured', 'isPublished', 'sortOrder',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ]) &&
+        keys.hasAll(['rating', 'isPublished']) &&
+        (
+          isValidString(d.get('authorName', ''), 1, 100) ||
+          isValidString(d.get('customerName', ''), 1, 100)
+        ) &&
+        optStrMin(d.get('authorName', null), 1, 100) &&
+        optStrMin(d.get('customerName', null), 1, 100) &&
+        isValidNumberRange(d.rating, 1, 5) &&
+        d.isPublished is bool &&
+        optStr(d.get('comment', null), 2000) &&
+        optStr(d.get('text', null), 2000) &&
+        optStr(d.get('productId', null), 100) &&
+        optStr(d.get('source', null), 60) &&
+        optUrl(d.get('avatarUrl', null)) &&
+        optDate(d.get('reviewDate', null)) &&
+        optBool(d.get('isVerified', null)) &&
+        optBool(d.get('isFeatured', null)) &&
+        optNum(d.get('sortOrder', null), 0, 100000) &&
+        optTs(d.get('createdAt', null)) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 11. /gallery/{itemId}
+    function isValidGalleryItem(d) {
+      let keys = d.keys();
+      return keys.hasOnly([
+          'title', 'caption', 'imageUrl', 'thumbnailUrl', 'altText',
+          'category', 'tags', 'isFeatured', 'isPublished', 'sortOrder',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ]) &&
+        keys.hasAll(['imageUrl', 'isPublished']) &&
+        isValidUrl(d.imageUrl) &&
+        d.isPublished is bool &&
+        optStr(d.get('title', null), 140) &&
+        optStr(d.get('caption', null), 600) &&
+        optUrl(d.get('thumbnailUrl', null)) &&
+        optStr(d.get('altText', null), 200) &&
+        optStr(d.get('category', null), 80) &&
+        optList(d.get('tags', null), 20) &&
+        optBool(d.get('isFeatured', null)) &&
+        optNum(d.get('sortOrder', null), 0, 100000) &&
+        optTs(d.get('createdAt', null)) &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128);
+    }
+
+    // 12. /siteSettings/{docId}
+    function isValidSiteSetting(d) {
+      return d is map &&
+        d.size() <= 40 &&
+        optTs(d.get('updatedAt', null)) &&
+        optStr(d.get('updatedBy', null), 128) &&
+        optStr(d.get('businessName', null), 150) &&
+        optStr(d.get('tagline', null), 250) &&
+        optStr(d.get('description', null), 1500) &&
+        optEmail(d.get('email', null)) &&
+        optStr(d.get('phone', null), 30) &&
+        optStr(d.get('whatsapp', null), 30) &&
+        optStr(d.get('address', null), 500) &&
+        optStr(d.get('message', null), 400) &&
+        optStr(d.get('text', null), 400) &&
+        optBool(d.get('enabled', null)) &&
+        optBool(d.get('isActive', null)) &&
+        optInt(d.get('defaultMoq', null), 1, 1000) &&
+        optInt(d.get('leadTimeHours', null), 0, 720) &&
+        optNum(d.get('minOrderAmount', null), 0, 1000000);
+    }
+
+    // 13. /auditLogs/{logId}
+    function isValidAuditLog(d) {
+      let keys = d.keys();
+      return keys.hasOnly([
+          'actorUid', 'actorEmail', 'actorRole', 'action', 'entityType',
+          'entityId', 'summary', 'details', 'metadata', 'changes', 'timestamp'
+        ]) &&
+        keys.hasAll(['actorUid', 'action', 'entityType', 'timestamp']) &&
+        d.actorUid == request.auth.uid &&
+        optEmail(d.get('actorEmail', null)) &&
+        (!('actorRole' in d) || d.actorRole == adminData().role) &&
+        isValidString(d.action, 1, 100) &&
+        isValidString(d.entityType, 1, 60) &&
+        optStr(d.get('entityId', null), 128) &&
+        optStr(d.get('summary', null), 500) &&
+        optMap(d.get('details', null), 25) &&
+        optMap(d.get('metadata', null), 25) &&
+        optMap(d.get('changes', null), 25) &&
+        d.timestamp == request.time;
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    // 1. Authorized staff accounts (keyed strictly by Firebase Auth UID)
+    match /admins/{uid} {
+      // Signed-in user can read their own doc to detect disabled/missing state;
+      // owner can read any admin doc.
+      allow get: if (isSignedIn() && request.auth.uid == uid) || isOwner();
+      allow list: if isOwner();
+
+      // Only the owner can provision staff docs (no self-registration, no passwords).
+      allow create: if isOwner() && isValidAdminFields(uid, request.resource.data);
+
+      // Owner can update staff profiles (cannot demote/deactivate themselves).
+      // Any active admin (owner or administrator) can update their own lastLoginAt.
+      allow update: if isValidAdminFields(uid, request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+        (
+          (
+            isOwner() &&
+            (
+              request.auth.uid != uid ||
+              (request.resource.data.role == 'owner' && request.resource.data.isActive == true)
+            )
+          ) ||
+          (
+            isActiveAdmin() &&
+            request.auth.uid == uid &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['lastLoginAt', 'updatedAt']) &&
+            areImmutableFieldsUnchanged(['email', 'role', 'displayName', 'isActive']) &&
+            request.resource.data.lastLoginAt == request.time &&
+            request.resource.data.updatedAt == request.time
+          )
+        );
+
+      // Owner can remove other staff docs, never themselves.
+      allow delete: if isOwner() && request.auth.uid != uid;
+    }
+
+    // 2. Menu catalog products (public read only for published items)
+    match /products/{productId} {
+      allow read: if resource.data.isPublished == true || isActiveAdmin();
+      allow create: if isActiveAdmin() && isValidProduct(request.resource.data);
+      allow update: if isActiveAdmin() &&
+        isValidProduct(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // 3. Product categories (public read only for active categories)
+    match /categories/{categoryId} {
+      allow read: if resource.data.isActive == true || isActiveAdmin();
+      allow create: if isActiveAdmin() && isValidCategory(request.resource.data);
+      allow update: if isActiveAdmin() &&
+        isValidCategory(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // 4. Customer orders (PII — never public; created server-side; never deleted)
+    match /orders/{orderId} {
+      allow read: if isActiveAdmin();
+      allow create: if false; // Server-side Admin SDK (/api/create-order) only.
+      allow update: if isActiveAdmin() && isValidOrderUpdate();
+      allow delete: if false; // Preserve order history; cancel instead of delete.
+    }
+
+    // 5. Customer directory (PII — never public; created server-side)
+    match /customers/{customerId} {
+      allow read: if isActiveAdmin();
+      allow create: if false; // Server-side Admin SDK (/api/create-order) only.
+      allow update: if isActiveAdmin() && isValidCustomerUpdate();
+      allow delete: if isOwner();
+    }
+
+    // 6. Custom cake enquiries (PII — never public; created server-side)
+    match /customCakeEnquiries/{enquiryId} {
+      allow read: if isActiveAdmin();
+      allow create: if false; // Server-side Admin SDK (/api/create-enquiry) only.
+      allow update: if isActiveAdmin() && isValidEnquiryUpdate();
+      allow delete: if isOwner();
+    }
+
+    // 7. Baking classes (public read only for active or published classes)
+    match /bakingClasses/{classId} {
+      allow read: if resource.data.isActive == true ||
+        resource.data.status == 'published' ||
+        isActiveAdmin();
+      allow create: if isActiveAdmin() && isValidBakingClass(request.resource.data);
+      allow update: if isActiveAdmin() &&
+        isValidBakingClass(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // 8. Class registrations (PII — never public; created server-side)
+    match /classRegistrations/{regId} {
+      allow read: if isActiveAdmin();
+      allow create: if false; // Server-side Admin SDK (/api/register-class) only.
+      allow update: if isActiveAdmin() && isValidClassRegistrationUpdate();
+      allow delete: if isOwner();
+    }
+
+    // 9. Promotions & offers (public read only for active promotions)
+    match /promotions/{promoId} {
+      allow read: if resource.data.isActive == true || isActiveAdmin();
+      allow create: if isActiveAdmin() && isValidPromotion(request.resource.data);
+      allow update: if isActiveAdmin() &&
+        isValidPromotion(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // 10. Customer reviews (public read only for published reviews)
+    match /reviews/{reviewId} {
+      allow read: if resource.data.isPublished == true || isActiveAdmin();
+      allow create: if isActiveAdmin() && isValidReview(request.resource.data);
+      allow update: if isActiveAdmin() &&
+        isValidReview(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // 11. Photo gallery (public read only for published items)
+    match /gallery/{itemId} {
+      allow read: if resource.data.isPublished == true || isActiveAdmin();
+      allow create: if isActiveAdmin() && isValidGalleryItem(request.resource.data);
+      allow update: if isActiveAdmin() &&
+        isValidGalleryItem(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // 12. Site settings (explicit public docs; owner-only write for critical docs)
+    match /siteSettings/{docId} {
+      allow read: if docId in [
+          'businessDetails', 'contactDetails', 'socialLinks', 'businessHours',
+          'homepageContent', 'announcementBar', 'orderingSettings', 'themeSettings'
+        ] || isActiveAdmin();
+
+      allow create, update: if isValidSiteSetting(request.resource.data) &&
+        (
+          (
+            docId in ['businessDetails', 'contactDetails', 'orderingSettings'] &&
+            isOwner()
+          ) ||
+          (
+            docId in [
+              'socialLinks', 'businessHours', 'homepageContent',
+              'announcementBar', 'themeSettings'
+            ] &&
+            isActiveAdmin()
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // 13. Audit logs (strictly append-only; owner read only)
+    match /auditLogs/{logId} {
+      allow read: if isOwner();
+      allow create: if isActiveAdmin() && isValidAuditLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // 14. Internal API rate-limiter collection (Admin SDK only)
+    match /_rateLimits/{key} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Default Deny Fallback
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

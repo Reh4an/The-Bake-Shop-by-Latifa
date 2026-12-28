@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order | The Bake Shop by Latifa</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles.css?v=10">
+</head>
+
+<body>
+    <main class="track-page">
+        <div class="track-header">
+            <span class="accent-text">Order Lookup</span>
+            <h1>Track Your Order</h1>
+            <p>Enter your Order Number (from your WhatsApp confirmation) and the phone number used when placing your order.</p>
+        </div>
+
+        <section class="track-card" aria-label="Order tracking form">
+            <form id="trackOrderForm" class="track-form" novalidate>
+                <div class="track-field">
+                    <label for="trackOrderNumber">Order / Enquiry Number</label>
+                    <input type="text" id="trackOrderNumber" placeholder="BSL-... or ENQ-..." autocomplete="off" required>
+                </div>
+                <div class="track-field">
+                    <label for="trackPhone">Phone Number</label>
+                    <input type="tel" id="trackPhone" placeholder="10-digit mobile number" autocomplete="tel" required>
+                </div>
+                <button type="submit" class="btn-primary track-submit" id="trackSubmitBtn">
+                    <i class="ph ph-magnifying-glass"></i> Track Order
+                </button>
+            </form>
+            <div class="track-error" id="trackError" role="alert" style="display:none;"></div>
+        </section>
+
+        <section class="track-result" id="trackResult" style="display:none;" aria-live="polite"></section>
+    </main>
+
+    <script type="module" src="shared/public-catalog.js?v=1"></script>
+    <script type="module" src="shared/public-content.js?v=2"></script>
+    <script src="script.js?v=15"></script>
+
+    <script>
+        (function () {
+            const STEPS = [
+                { key: 'Awaiting Confirmation', label: 'Awaiting Confirmation', icon: 'ph-clock' },
+                { key: 'Confirmed', label: 'Confirmed', icon: 'ph-check-circle' },
+                { key: 'Preparing', label: 'Preparing', icon: 'ph-oven' },
+                { key: 'Ready', label: 'Ready / Out for Delivery', icon: 'ph-package' },
+                { key: 'Completed', label: 'Completed', icon: 'ph-confetti' }
+            ];
+
+            function esc(v) {
+                return String(v ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function fmtMoney(n) {
+                return '₹' + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+            }
+
+            function fmtDate(iso) {
+                if (!iso) return '—';
+                const d = new Date(iso);
+                if (Number.isNaN(d.getTime())) return '—';
+                return d.toLocaleString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+
+            function statusToStepIndex(status) {
+                if (status === 'Awaiting Confirmation' || status === 'New' || status === 'Contacted' || status === 'Quoted') return 0;
+                if (status === 'Confirmed' || status === 'Converted') return 1;
+                if (status === 'Preparing') return 2;
+                if (status === 'Ready for Pickup' || status === 'Out for Delivery') return 3;
+                if (status === 'Completed' || status === 'Closed') return 4;
+                return -1;
+            }
+
+            function paymentBadgeClass(ps) {
+                if (ps === 'Paid') return 'tp-paid';
+                if (ps === 'Partially Paid') return 'tp-partial';
+                if (ps === 'Refunded') return 'tp-refunded';
+                return 'tp-pending';
+            }
+
+            function renderOrder(order) {
+                const container = document.getElementById('trackResult');
+                const isCancelled = order.status === 'Cancelled';
+                const activeIdx = statusToStepIndex(order.status);
+
+                let progressHTML = '';
+                if (isCancelled) {
+                    progressHTML = `
+                        <div class="track-cancelled-banner">
+                            <i class="ph ph-x-circle"></i>
+                            <div>
+                                <strong>Order Cancelled</strong>
+                                <p>${esc(order.cancellationReason || 'This order has been cancelled. Please reach out on WhatsApp if you have any questions.')}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const stepItems = STEPS.map((s, idx) => {
+                        const cls = idx < activeIdx ? 'done' : (idx === activeIdx ? 'active' : '');
+                        const label = idx === 3 && (order.status === 'Ready for Pickup' || order.status === 'Out for Delivery')
+                            ? order.status
+                            : s.label;
+                        return `
+                            <div class="track-step ${cls}">
+                                <div class="track-step-dot"><i class="ph ${s.icon}"></i></div>
+                                <span class="track-step-label">${esc(label)}</span>
+                            </div>
+                        `;
+                    }).join('');
+                    progressHTML = `<div class="track-stepper" aria-label="Order progress">${stepItems}</div>`;
+                }
+
+                const itemsHTML = (order.items || []).map(it => `
+                    <div class="track-item-row">
+                        <div>
+                            <strong>${esc(it.name)}</strong>
+                            ${it.optionLabel ? `<span class="track-item-sub">${esc(it.optionLabel)}</span>` : ''}
+                            <span class="track-item-sub">Qty: ${Number(it.qty)} × ${fmtMoney(it.unitPrice)}</span>
+                        </div>
+                        <strong>${fmtMoney(it.lineTotal)}</strong>
+                    </div>
+                `).join('');
+
+                const historyHTML = (order.statusHistory || []).slice().reverse().map(h => `
+                    <div class="track-history-item">
+                        <span class="track-history-dot"></span>
+                        <div>
+                            <strong>${esc(h.status)}</strong>
+                            <span>${esc(fmtDate(h.changedAt))}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                const fulfillLabel = String(order.fulfillmentMethod || '').toLowerCase().includes('delivery') ? 'Delivery' : 'Pickup';
+                const waText = encodeURIComponent(`Hi! I'm checking on my order ${order.orderNumber}.`);
+
+                container.innerHTML = `
+                    <div class="track-card">
+                        <div class="track-summary-head">
+                            <div>
+                                <span class="track-eyebrow">Hi ${esc(order.customerFirstName)}</span>
+                                <h2>${esc(order.orderNumber)}</h2>
+                                <p class="track-meta">Placed on ${esc(fmtDate(order.createdAt))}</p>
+                            </div>
+                            <div class="track-badges">
+                                <span class="track-status-badge ${isCancelled ? 'is-cancelled' : ''}">${esc(order.status)}</span>
+                                <span class="track-pay-badge ${paymentBadgeClass(order.paymentStatus)}">Payment: ${esc(order.paymentStatus)}</span>
+                            </div>
+                        </div>
+
+                        ${progressHTML}
+
+                        <div class="track-info-grid">
+                            <div class="track-info-box">
+                                <span class="track-info-lbl"><i class="ph ph-truck"></i> Fulfilment</span>
+                                <strong>${esc(fulfillLabel)}</strong>
+                            </div>
+                            <div class="track-info-box">
+                                <span class="track-info-lbl"><i class="ph ph-calendar"></i> Preferred Date</span>
+                                <strong>${esc(order.requestedDate || 'To be confirmed')}</strong>
+                            </div>
+                            <div class="track-info-box">
+                                <span class="track-info-lbl"><i class="ph ph-clock"></i> Preferred Time</span>
+                                <strong>${esc(order.requestedTime || 'To be confirmed')}</strong>
+                            </div>
+                            <div class="track-info-box">
+                                <span class="track-info-lbl"><i class="ph ph-wallet"></i> Balance Due</span>
+                                <strong>${fmtMoney(order.balanceDue)}</strong>
+                            </div>
+                        </div>
+
+                        <div class="track-section-block">
+                            <h3><i class="ph ph-shopping-bag"></i> Order Items</h3>
+                            <div class="track-items-list">${itemsHTML}</div>
+                            <div class="track-totals">
+                                ${order.discount > 0 ? `<div><span>Subtotal</span><span>${fmtMoney(order.subtotal)}</span></div><div><span>Discount</span><span>−${fmtMoney(order.discount)}</span></div>` : ''}
+                                <div class="track-grand-total"><span>Total</span><span>${fmtMoney(order.total)}</span></div>
+                                <div><span>Amount Paid</span><span>${fmtMoney(order.amountPaid)}</span></div>
+                            </div>
+                        </div>
+
+                        <div class="track-section-block">
+                            <h3><i class="ph ph-clock-counter-clockwise"></i> Status Updates</h3>
+                            <div class="track-history-list">${historyHTML || '<p class="track-meta">No updates yet.</p>'}</div>
+                        </div>
+
+                        <div class="track-help-row">
+                            <a href="https://wa.me/919689327789?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+                                <i class="ph ph-whatsapp-logo"></i> Ask Us on WhatsApp
+                            </a>
+                            <a href="menu.html" class="btn-secondary">Back to Menu</a>
+                        </div>
+                    </div>
+                `;
+                container.style.display = 'block';
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            const form = document.getElementById('trackOrderForm');
+            const numInput = document.getElementById('trackOrderNumber');
+            const phoneInput = document.getElementById('trackPhone');
+            const errBox = document.getElementById('trackError');
+            const resultBox = document.getElementById('trackResult');
+            const submitBtn = document.getElementById('trackSubmitBtn');
+
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('order')) {
+                numInput.value = params.get('order').toUpperCase();
+            }
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                errBox.style.display = 'none';
+                resultBox.style.display = 'none';
+
+                const orderNumber = numInput.value.trim().toUpperCase();
+                const phone = phoneInput.value.trim();
+
+                if (!orderNumber || !phone) {
+                    errBox.textContent = 'Please enter both your Order Number and Phone Number.';
+                    errBox.style.display = 'block';
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="ph ph-spinner"></i> Checking...';
+
+                try {
+                    const resp = await fetch('/api/public/track-order', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ orderNumber, phone })
+                    });
+                    const json = await resp.json().catch(() => null);
+                    if (!resp.ok || !json?.ok) {
+                        throw new Error(json?.error?.message || 'Unable to find that order.');
+                    }
+                    renderOrder(json.order);
+                } catch (err) {
+                    errBox.textContent = err.message;
+                    errBox.style.display = 'block';
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="ph ph-magnifying-glass"></i> Track Order';
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>
