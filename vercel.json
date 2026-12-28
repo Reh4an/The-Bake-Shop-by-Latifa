@@ -36,6 +36,18 @@
   ],
   "rewrites": [
     {
+      "source": "/api/admin/:route",
+      "destination": "/api/admin?__route=:route"
+    },
+    {
+      "source": "/api/public/:route",
+      "destination": "/api/public?__route=:route"
+    },
+    {
+      "source": "/api/:route(create-order|create-enquiry|register-class|validate-promo)",
+      "destination": "/api/public?__route=:route"
+    },
+    {
       "source": "/",
       "has": [
         { "type": "host", "value": "owner.thebakeshopgoa.in" }
